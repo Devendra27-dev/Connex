@@ -6,7 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "seed": "NODE_USE_ENV_PROXY=1 tsx scripts/seed.mts",
+    "db:migrate": "NODE_USE_ENV_PROXY=1 tsx scripts/migrate.mts",
+    "test:rls": "NODE_USE_ENV_PROXY=1 vitest run --config vitest.integration.config.mts",
+    "vapid": "node -e \"const w=require('web-push');const k=w.generateVAPIDKeys();console.log('NEXT_PUBLIC_VAPID_PUBLIC_KEY='+k.publicKey+'\\nVAPID_PRIVATE_KEY='+k.privateKey)\"",
+    "format": "prettier --write .",
+    "test:integration": "NODE_USE_ENV_PROXY=1 vitest run --config vitest.integration.config.mts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -51,7 +60,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.7",
     "@types/papaparse": "^5.5.2",
