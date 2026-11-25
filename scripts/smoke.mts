@@ -1,0 +1,11 @@
+import { config } from 'dotenv';
+import { createClient } from '@supabase/supabase-js';
+config({ path: '.env.local' });
+const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+const { data, error } = await sb.auth.signInWithPassword({ email: process.env.SUPER_ADMIN_EMAIL!, password: process.env.SUPER_ADMIN_PASSWORD! });
+console.log('login', error?.message ?? 'ok', data.user?.id);
+console.log('workspaces', JSON.stringify((await sb.rpc('my_workspaces')).data));
+console.log('stats', JSON.stringify((await sb.rpc('admin_stats')).data));
+const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+console.log('anon admin_stats ->', (await anon.rpc('admin_stats')).error?.message);
+console.log('anon leads ->', JSON.stringify(await anon.from('leads').select('id').limit(1)));

@@ -1,0 +1,46 @@
+{
+  "nav": {
+    "today": "Today",
+    "leads": "Leads",
+    "competitors": "Competitors",
+    "reports": "Reports",
+    "settings": "Settings",
+    "overview": "Overview",
+    "addLead": "Add lead",
+    "search": "Search",
+    "notifications": "Notifications",
+    "profile": "Profile",
+    "changePassword": "Change password",
+    "signOut": "Sign out"
+  },
+  "today": {
+    "title": "Today",
+    "notContacted": "Not contacted",
+    "awaiting": "Awaiting first contact",
+    "followups": "Follow-ups due",
+    "visits": "Site visits today & tomorrow",
+    "dormant": "Dormant to revive",
+    "rivals": "Rival changes in my pockets",
+    "me": "Me",
+    "team": "Team",
+    "allClear": "All clear"
+  },
+  "actions": {
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "log": "Log",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "retry": "Try again",
+    "export": "Export CSV",
+    "viewAll": "View all"
+  },
+  "common": {
+    "loading": "Loading…",
+    "offline": "Offline",
+    "syncing": "Syncing {count, plural, one {# change} other {# changes}}",
+    "readOnly": "This workspace is read-only. Data export still works."
+  }
+}
