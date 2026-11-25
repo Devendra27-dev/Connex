@@ -22,6 +22,7 @@ export type LeadFilter = {
 export const PRESET_VIEWS = [
   { key: "all", label: "All leads", filter: {} },
   { key: "mine", label: "My leads", filter: { owner: "me" } },
+  { key: "active", label: "Active", filter: { view: "active" } },
   { key: "hot", label: "Hot", filter: { view: "hot" } },
   { key: "not_contacted", label: "Not contacted", filter: { view: "not_contacted" } },
   { key: "visit_week", label: "Site visit this week", filter: { view: "visit_week" } },
