@@ -1,0 +1,8 @@
+Client Name,Mobile No.,Email,Lead Source,Budget,Area Preference,Requirement,Status,Date,Remarks
+Asha Kulkarni,+91 93210 00001,asha@example.com,99acres,₹75L,Gangapur Rd,2 BHK Flat,New,46000,Wants east facing
+Rohit Pawar,093210-00002,,MagicBricks,1.2 Cr,College Road,3BHK apartment,Follow up,12/11/2026,
+Meena Shah,9321000003,meena@example,Walk in,60-75L,"Pathardi Phata, Gangapur Road",Shop,Site Visit,2026-10-05,Corner shop
+,9321000004,,Referral,80L,College Road,Office,New,,missing name
+Karan Mehta,12345,,99acres,90L,Gangapur Rd,2 BHK Flat,New,,bad phone
+Asha Duplicate,+91 93210 00001,,99acres,70L,Gangapur Rd,2 BHK Flat,New,,same phone as row 2
+Neel Joshi,919321000007,neel@example.com,Facebook,₹ 82,50,000,College Road,Row house,Lost,5-11-26,
