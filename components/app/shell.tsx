@@ -128,33 +128,37 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </div>
       </nav>
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <CommandPalette key={paletteOpen ? "open" : "closed"} open={paletteOpen} onOpenChange={setPaletteOpen} />
     </div>
   );
 }
 
 function SyncChip() {
   const [n, setN] = React.useState(0);
-  const [online, setOnline] = React.useState(true);
+  const online = React.useSyncExternalStore(
+    (cb) => { window.addEventListener("online", cb); window.addEventListener("offline", cb); return () => { window.removeEventListener("online", cb); window.removeEventListener("offline", cb); }; },
+    () => navigator.onLine,
+    () => true,
+  );
   const qc = useQueryClient();
   React.useEffect(() => {
-    setOnline(navigator.onLine);
     const off = onQueueChange(setN);
+    const announced = new WeakSet<object>();
     const sync = async () => {
       const r = await syncQueue();
+      if (announced.has(r)) return; // single-flight: several callers share one result
+      announced.add(r);
       if (r.synced) {
         toast.success(`Synced ${r.synced} offline change${r.synced > 1 ? "s" : ""}`);
         void qc.invalidateQueries();
       }
       r.failed.forEach((f) => toast.error(`An offline change couldn't be saved: ${f.error}`));
     };
-    const goOnline = () => { setOnline(true); void sync(); };
-    const goOffline = () => setOnline(false);
+    const goOnline = () => { void sync(); };
     window.addEventListener("online", goOnline);
-    window.addEventListener("offline", goOffline);
     void sync();
     const iv = setInterval(() => navigator.onLine && void sync(), 30_000);
-    return () => { off(); window.removeEventListener("online", goOnline); window.removeEventListener("offline", goOffline); clearInterval(iv); };
+    return () => { off(); window.removeEventListener("online", goOnline); clearInterval(iv); };
   }, [qc]);
   if (online && n === 0) return null;
   return (
@@ -234,11 +238,10 @@ function NotificationsBell() {
 function PushOptIn() {
   const { orgId, me } = useWorkspace();
   const key = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-  const [state, setState] = React.useState<"unsupported" | "default" | "granted" | "denied">("unsupported");
-  React.useEffect(() => {
-    if (!key || !("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
-    setState(Notification.permission as "default" | "granted" | "denied");
-  }, [key]);
+  const [state, setState] = React.useState<"unsupported" | "default" | "granted" | "denied">(() => {
+    if (typeof window === "undefined" || !key || !("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) return "unsupported";
+    return Notification.permission as "default" | "granted" | "denied";
+  });
   if (!key || state === "unsupported" || state === "granted") return null;
   if (state === "denied") return <p className="border-t border-line-soft px-4 py-3 text-xs text-mute">Browser notifications are blocked for this site.</p>;
   return (

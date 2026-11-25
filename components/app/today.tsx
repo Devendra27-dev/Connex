@@ -11,7 +11,7 @@ import { formatMoney } from "@/lib/money";
 import { formatCalendarDate, formatRelative, formatTime, formatDateTime, freshness, slaChip, ageInDays } from "@/lib/time";
 import { bhkLabel, propertyTypeLabel, sourceTypeLabel } from "@/lib/labels";
 import { cn, copyText, errorMessage } from "@/lib/utils";
-import { Badge, EmptyState, ErrorState, OfflineNote, PageHeader, SkeletonRows, StageChip } from "@/components/ui/misc";
+import { Badge, ErrorState, OfflineNote, PageHeader, SkeletonRows, StageChip } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/form";
 import { ContactButtons } from "./contact-buttons";

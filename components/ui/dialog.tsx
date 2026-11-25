@@ -79,7 +79,7 @@ export function Confirm({
   description?: React.ReactNode;
   confirmLabel?: string;
   destructive?: boolean;
-  onConfirm: () => void | Promise<void>;
+  onConfirm: () => unknown;
   loading?: boolean;
   children?: React.ReactNode;
 }) {

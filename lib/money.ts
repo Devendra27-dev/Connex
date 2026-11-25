@@ -64,6 +64,7 @@ const UNIT_MULTIPLIERS: Array<[RegExp, number]> = [
  * Accepts: 75L, 75 lakh, 1.2cr, 1.2 Cr, 7500000, 7,500,000, 75,00,000, ₹75 L, $1.2m, 250k.
  * Returns integer minor units. Rejects negatives, NaN and junk with an inline-friendly message.
  */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for API symmetry (units are currency-agnostic)
 export function parseMoneyInput(input: string | null | undefined, _currency: Currency | string = "INR"): ParseResult {
   const raw = (input ?? "").trim();
   if (!raw) return { ok: false, error: "Enter an amount" };

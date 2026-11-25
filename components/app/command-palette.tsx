@@ -31,8 +31,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const router = useRouter();
   const [q, setQ] = React.useState("");
   const [debounced, setDebounced] = React.useState("");
-  const [recent, setRecent] = React.useState<string[]>([]);
-  React.useEffect(() => { if (open) { setRecent(readRecent()); setQ(""); } }, [open]);
+  const [recent] = React.useState<string[]>(() => readRecent());
   React.useEffect(() => { const t = setTimeout(() => setDebounced(q.trim()), 150); return () => clearTimeout(t); }, [q]);
 
   const res = useQuery({

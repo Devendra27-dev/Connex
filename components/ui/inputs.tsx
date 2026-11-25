@@ -31,15 +31,15 @@ export function MoneyInput({
   const [text, setText] = React.useState(() => (value ? formatMoney(value, currency).replace(/[₹$£]/, "") : ""));
   const [error, setError] = React.useState<string | null>(null);
   const [touched, setTouched] = React.useState(false);
-  const lastExternal = React.useRef(value);
-
-  React.useEffect(() => {
-    if (value !== lastExternal.current) {
-      lastExternal.current = value;
-      const parsed = parseMoneyInput(text, currency);
-      if (!(parsed.ok && parsed.minor === value)) setText(value ? formatMoney(value, currency).replace(/[₹$£]/, "") : "");
+  const [prevValue, setPrevValue] = React.useState(value);
+  if (value !== prevValue) {
+    // external change (e.g. form reset): re-format unless it came from what the user typed
+    setPrevValue(value);
+    const parsedNow = parseMoneyInput(text, currency);
+    if (!(parsedNow.ok && parsedNow.minor === value) && !(value === null && !parsedNow.ok)) {
+      setText(value ? formatMoney(value, currency).replace(/[₹$£]/, "") : "");
     }
-  }, [value, currency, text]);
+  }
 
   function apply(t: string, final: boolean) {
     setText(t);
@@ -47,7 +47,6 @@ export function MoneyInput({
       const err = required && final ? "Enter an amount" : null;
       setError(err);
       onErrorChange?.(err);
-      lastExternal.current = null;
       onChange(null);
       return;
     }
@@ -55,12 +54,10 @@ export function MoneyInput({
     if (r.ok) {
       setError(null);
       onErrorChange?.(null);
-      lastExternal.current = r.minor;
       onChange(r.minor);
     } else {
       if (final) setError(r.error);
       onErrorChange?.(r.error);
-      lastExternal.current = null;
       onChange(null);
     }
   }
