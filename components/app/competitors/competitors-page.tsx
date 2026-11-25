@@ -73,10 +73,12 @@ function Board({ agencies }: { agencies: Agency[] }) {
   const [f, setF] = React.useState({
     agency: sp.get("agency") ?? "", type: "", bhk: "", loc: "", fresh: "", source: "", min: null as number | null, max: null as number | null,
   });
-  React.useEffect(() => {
-    const locName = sp.get("loc");
-    if (locName && locations.length) { const l = locations.find((x) => x.name === locName); if (l) setF((s) => (s.loc ? s : { ...s, loc: l.id })); }
-  }, [sp, locations]);
+  const [appliedLoc, setAppliedLoc] = React.useState(false);
+  if (!appliedLoc && locations.length) {
+    setAppliedLoc(true);
+    const l = locations.find((x) => x.name === sp.get("loc"));
+    if (l && !f.loc) setF((s) => ({ ...s, loc: l.id }));
+  }
   const [limit, setLimit] = React.useState(200);
   const [edit, setEdit] = React.useState<RivalRow | null>(null);
   const [remove, setRemove] = React.useState<RivalRow | null>(null);

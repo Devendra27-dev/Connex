@@ -29,8 +29,9 @@ export function ReportsPage() {
   const team = can("reports.team");
   const tab = ((sp.get("tab") as TabKey) || (team ? "overview" : "funnel"));
   const days = sp.get("days") ?? "30";
-  const today = todayYmd(ws.timezone);
-  const fromYmd = sp.get("from") ?? new Date(Date.now() - (Number(days) - 1) * 86400e3).toISOString().slice(0, 10);
+  const [now] = React.useState(() => Date.now());
+  const today = todayYmd(ws.timezone, new Date(now));
+  const fromYmd = sp.get("from") ?? todayYmd(ws.timezone, new Date(now - (Number(days) - 1) * 86400e3));
   const toYmd = sp.get("to") ?? today;
   const range = {
     from: zonedLocalToUtc(`${fromYmd}T00:00`, ws.timezone).toISOString(),

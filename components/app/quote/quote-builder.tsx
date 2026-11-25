@@ -80,7 +80,7 @@ function QuoteBuilder({ leadId }: { leadId: string | null }) {
       return ((data ?? []) as unknown as R[]).map<EvidenceRow>((r) => ({ id: r.id, agency: r.agencies?.name ?? "", location: r.locations?.name ?? "", property_type: r.property_type, bhk: r.bhk, area_sqft: r.area_sqft, price: Number(r.price), currency: r.currency, observed_at: r.observed_at, source_type: r.source_type, source_note: r.source_note }));
     },
   });
-  const rows = rivals.data ?? [];
+  const rows = React.useMemo(() => rivals.data ?? [], [rivals.data]);
   const included = React.useMemo(() => new Set(rows.filter((r) => !excluded.has(r.id)).map((r) => r.id)), [rows, excluded]);
   const s = quoteStats(rows, included, quoted);
 
