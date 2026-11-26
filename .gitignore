@@ -40,6 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.example
+!.env.production
 tests/e2e/.state.json
 test-results/
 playwright-report/

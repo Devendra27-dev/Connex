@@ -23,6 +23,8 @@ tests/unit|integration|e2e                             docs/          API, repor
 
 ---
 
+See **[DEPLOY.md](DEPLOY.md)** for the one-click deploy.
+
 ## 1. Run it locally (≈10 minutes)
 
 Requirements: Node 20+ and a Supabase project. The free tier works; choose the **Mumbai (ap-south-1)** region for DPDP data residency.
