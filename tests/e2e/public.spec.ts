@@ -83,6 +83,11 @@ test("mobile nav opens and links to Book a demo", async ({ page }, info) => {
   test.skip(info.project.name === "desktop", "mobile only");
   await page.goto("/");
   await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(page.locator("#mobile-nav")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#mobile-nav")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
+  await page.getByRole("button", { name: "Open menu" }).click();
   await page.locator("#mobile-nav").getByRole("link", { name: "Book a demo" }).click();
   await expect(page).toHaveURL(/\/demo$/);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

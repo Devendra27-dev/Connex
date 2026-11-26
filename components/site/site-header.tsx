@@ -14,6 +14,15 @@ const NAV = [
 
 export function SiteHeader() {
   const [open, setOpen] = React.useState(false);
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setOpen(false); buttonRef.current?.focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-paper">Skip to content</a>
@@ -24,7 +33,7 @@ export function SiteHeader() {
           <Link href="/login" className="rounded-[5px] px-3 py-2 text-[14px] font-medium text-ink/80 hover:text-ink">Sign in</Link>
           <Link href="/demo" className="ml-2 inline-flex h-10 items-center rounded-[5px] bg-red px-4 text-[14px] font-semibold text-paper hover:bg-red-hover">Book a demo</Link>
         </nav>
-        <button type="button" className="ml-auto inline-flex size-11 items-center justify-center rounded-[5px] md:hidden" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((o) => !o)}>
+        <button ref={buttonRef} type="button" className="ml-auto inline-flex size-11 items-center justify-center rounded-[5px] md:hidden" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((o) => !o)}>
           {open ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
         </button>
       </div>

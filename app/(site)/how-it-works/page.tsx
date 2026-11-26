@@ -43,7 +43,7 @@ export default function HowItWorks() {
       <PageIntro eyebrow="How it works" title="From your spreadsheet to a disciplined daily loop.">Four steps. Most teams are working from Today the morning after their demo.</PageIntro>
       <div className="mx-auto max-w-[1200px] space-y-20 px-4 py-16 md:px-6">
         {STEPS.map((s, i) => (
-          <section key={s.n} className={`grid items-center gap-10 lg:grid-cols-2 ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
+          <section key={s.n} className={`grid items-center gap-10 lg:grid-cols-2 [&>*]:min-w-0 ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
             <div>
               <p className="tabular text-sm font-semibold text-red">Step {s.n}</p>
               <h2 className="mt-2 text-[30px] font-semibold tracking-[-0.03em]">{s.title}</h2>

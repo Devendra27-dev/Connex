@@ -1,0 +1,192 @@
+{
+  "base": "http://localhost:3000",
+  "ranAt": "2026-11-26T05:03:37.869Z",
+  "results": [
+    {
+      "id": "SEC-1",
+      "name": "CSP header present with default-src 'self'",
+      "pass": true,
+      "detail": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dradmttgbpetlljlopsr.supabase.co wss://dradmttgbpetlljlopsr.supabase.co; worker-src 'self' blob:; manifest-src 'self'; form-action 's"
+    },
+    {
+      "id": "SEC-2",
+      "name": "HSTS header",
+      "pass": true,
+      "detail": "max-age=63072000; includeSubDomains; preload"
+    },
+    {
+      "id": "SEC-3",
+      "name": "X-Frame-Options DENY on site pages",
+      "pass": true,
+      "detail": "DENY"
+    },
+    {
+      "id": "SEC-4",
+      "name": "Referrer-Policy set",
+      "pass": true,
+      "detail": "strict-origin-when-cross-origin"
+    },
+    {
+      "id": "SEC-5",
+      "name": "Permissions-Policy set",
+      "pass": true,
+      "detail": "camera=(), microphone=(), geolocation=(), payment=()"
+    },
+    {
+      "id": "SEC-6",
+      "name": "X-Content-Type-Options nosniff",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "SEC-7",
+      "name": "/f/* embeddable (frame-ancestors *, no XFO DENY)",
+      "pass": true,
+      "detail": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dradmttgbpetlljlopsr.supabase.co wss://dradmttgbpetlljlopsr.supabase.co; worker-src 'self' blob:; manifest-src 'self'; form-action 's"
+    },
+    {
+      "id": "ERR-1",
+      "name": "unknown public form token returns 404",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "id": "API-1",
+      "name": "REST API without key → 401 JSON",
+      "pass": true,
+      "detail": "401"
+    },
+    {
+      "id": "SEC-8",
+      "name": "cron route without secret is refused (401/403)",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "id": "SEC-9",
+      "name": "quote PDF requires a session",
+      "pass": true,
+      "detail": "401"
+    },
+    {
+      "id": "ERR-2",
+      "name": "unknown URL → 404 status",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "id": "AUTH-1",
+      "name": "/app without a session redirects to /login",
+      "pass": true,
+      "detail": "307 /login?next=%2Fapp"
+    },
+    {
+      "id": "AUTH-2",
+      "name": "/admin without a session redirects to /login",
+      "pass": true,
+      "detail": "307"
+    },
+    {
+      "id": "ERR-3",
+      "name": "unknown quote share link → 404",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "id": "RESP-public",
+      "name": "public: 12 pages × 360/768/1024/1440 px — HTTP OK, h1, no horizontal scroll, clean console",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "RESP-app",
+      "name": "app: 22 pages × 360/768/1024/1440 px — HTTP OK, h1, no horizontal scroll, clean console",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "UX-1",
+      "name": "lead detail Call button is a tel:+91… link",
+      "pass": true,
+      "detail": "tel:+919000010096"
+    },
+    {
+      "id": "UX-2",
+      "name": "Ctrl/⌘+K opens global search",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "ERR-4",
+      "name": "unknown settings section shows 404",
+      "pass": true,
+      "detail": "This page doesn't exist."
+    },
+    {
+      "id": "AUTH-3",
+      "name": "workspace owner cannot open the Super Admin console",
+      "pass": true,
+      "detail": "You don't have access to the Connex admin console\n\nAsk your workspace owner if you need it."
+    },
+    {
+      "id": "PERM-1",
+      "name": "agent sees a no-permission state on Settings → Team",
+      "pass": true,
+      "detail": "Settings\nProfile\n\nYou don't have access to Team settings\n\nAsk your workspace owner if you need it."
+    },
+    {
+      "id": "PERM-2",
+      "name": "agent cannot reach Data & privacy (export)",
+      "pass": true,
+      "detail": "Settings\nProfile\n\nYou don't have access to Data & privacy settings\n\nAsk your workspace owner if you need it."
+    },
+    {
+      "id": "PERM-3",
+      "name": "agent has no Export button on Leads",
+      "pass": true,
+      "detail": "export buttons: 0"
+    },
+    {
+      "id": "PERM-4",
+      "name": "agent cannot see the team leaderboard",
+      "pass": true,
+      "detail": "Reports\n\nYour leads only\n\nFunnel\nVisit → close\nWhere deals leak\nSources\nContact gap\nResponse time\nLast 7 days\nLast 30 days\nLast 90 days\nLast 12 months\nFrom\nTo\n\n"
+    },
+    {
+      "id": "A11Y-1",
+      "name": "login email field reachable by keyboard",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "A11Y-2",
+      "name": "focused field has a visible focus indicator",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "A11Y-3",
+      "name": "every visible demo-form control has a label",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "A11Y-4",
+      "name": "home page images all have alt attributes",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "id": "A11Y-5",
+      "name": "html lang set",
+      "pass": true,
+      "detail": "en"
+    },
+    {
+      "id": "PWA-1",
+      "name": "reloading Today while offline shows the cached app or the offline page (no browser error page)",
+      "pass": true,
+      "detail": "Skip to content\nSearch leads, phone, agencies…\nOffline\nPD\n\nTHURSDAY, 26 NOVEMBER\n\nGood morning, Priya\n\nWho to call today"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+// Creates a sample saved quote in the demo workspace for screenshots (idempotent enough: adds one more quote).
+import { config } from "dotenv";
+import fs from "node:fs";
+import { createClient } from "@supabase/supabase-js";
+config({ path: ".env.local" });
+const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+await sb.auth.signInWithPassword({ email: "owner@demo-realty.test", password: process.env.DEMO_PASSWORD! });
+const { data: ws } = await sb.rpc("my_workspaces");
+const org = (ws as { workspaces: Array<{ org_id: string }> }).workspaces[0].org_id;
+const { data: loc } = await sb.from("locations").select("id,name").eq("org_id", org).eq("name", "Gangapur Road").single();
+const since = new Date(Date.now() - 30 * 86400e3).toISOString().slice(0, 10);
+const { data: rivals } = await sb.from("rival_listings").select("id,price,currency,observed_at,source_type,source_note,bhk,area_sqft,property_type,agencies(name),locations(name)").eq("org_id", org).eq("location_id", loc!.id).eq("property_type", "apartment").gte("observed_at", since).is("deleted_at", null);
+const { data: lead } = await sb.from("leads").select("id,name").eq("org_id", org).eq("property_type", "apartment").contains("preferred_location_ids", [loc!.id]).is("deleted_at", null).limit(1).single();
+type R = { id: string; price: number; currency: string; observed_at: string; source_type: string; source_note: string | null; bhk: string | null; area_sqft: number | null; property_type: string; agencies: { name: string }; locations: { name: string } };
+const ev = (rivals as unknown as R[]).map((r) => ({ id: r.id, agency: r.agencies.name, location: r.locations.name, property_type: r.property_type, bhk: r.bhk, area_sqft: r.area_sqft, price: r.price, currency: r.currency, observed_at: r.observed_at, source_type: r.source_type, source_note: r.source_note }));
+const prices = ev.map((e) => e.price).sort((a, b) => a - b);
+const med = prices.length % 2 ? prices[(prices.length - 1) / 2] : (prices[prices.length / 2 - 1] + prices[prices.length / 2]) / 2;
+const { data: q, error } = await sb.from("quotes").insert({ org_id: org, lead_id: lead!.id, property_type: "apartment", location_ids: [loc!.id], rival_ids: ev.map((e) => e.id), evidence: ev, low: prices[0], median: Math.round(med), high: prices.at(-1), quoted: Math.round(med * 1.03 / 100000) * 100000, currency: "INR", notes: "Includes covered parking. Ready possession." }).select("id").single();
+if (error) throw error;
+fs.writeFileSync("docs/screens/.ids.json", JSON.stringify({ leadId: lead!.id, quoteId: q.id }));
+console.log("quote", q.id, "evidence rows", ev.length);

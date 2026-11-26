@@ -52,7 +52,8 @@ const s = StyleSheet.create({
   th: { fontSize: 7, fontWeight: 600, color: "#6b6b6b", textTransform: "uppercase" },
   footer: { position: "absolute", bottom: 28, left: 36, right: 36, fontSize: 7.5, color: "#6b6b6b", borderTopWidth: 1, borderColor: "#e0e0e0", paddingTop: 8 },
 });
-const cols = [2.2, 1.6, 1.2, 1.1, 1.6];
+const cols = [2.0, 1.9, 1.1, 1.1, 1.5];
+const cell = { paddingRight: 8 };
 
 function Mark() {
   return (
@@ -95,14 +96,14 @@ function QuoteDoc({ d }: { d: QuotePdfData }) {
           {d.notes ? <Text style={{ marginTop: 6 }}>{d.notes}</Text> : null}
         </View>
         <View style={s.table}>
-          <View style={s.tr}>{["Agency", "Pocket", "Asking", "Date seen", "Source"].map((h, i) => <Text key={h} style={[s.th, { flex: cols[i] }]}>{h}</Text>)}</View>
+          <View style={s.tr}>{["Agency", "Pocket", "Asking", "Date seen", "Source"].map((h, i) => <Text key={h} style={[s.th, cell, { flex: cols[i] }]}>{h}</Text>)}</View>
           {d.evidence.map((r) => (
             <View key={r.id} style={s.tr} wrap={false}>
-              <Text style={{ flex: cols[0], fontWeight: 600 }}>{r.agency}</Text>
-              <Text style={{ flex: cols[1] }}>{r.location}{r.bhk ? ` · ${r.bhk} BHK` : ""}</Text>
-              <Text style={{ flex: cols[2] }}>{formatMoney(r.price, r.currency)}</Text>
-              <Text style={{ flex: cols[3] }}>{formatCalendarDate(r.observed_at)}</Text>
-              <Text style={{ flex: cols[4] }}>{sourceTypeLabel(r.source_type)}</Text>
+              <Text style={{ ...cell, flex: cols[0], fontWeight: 600 }}>{r.agency}</Text>
+              <Text style={{ ...cell, flex: cols[1] }}>{r.location}{r.bhk ? ` · ${r.bhk} BHK` : ""}</Text>
+              <Text style={{ ...cell, flex: cols[2] }}>{formatMoney(r.price, r.currency)}</Text>
+              <Text style={{ ...cell, flex: cols[3] }}>{formatCalendarDate(r.observed_at)}</Text>
+              <Text style={{ ...cell, flex: cols[4] }}>{sourceTypeLabel(r.source_type)}</Text>
             </View>
           ))}
         </View>

@@ -70,6 +70,30 @@ test("lead appears in Not contacted only after SLA; logging clears it and sets f
   await expect(entry.getByRole("button", { name: /delete|edit/i })).toHaveCount(0);
 });
 
+test("Call is a tel: link; WhatsApp opens wa.me with prefilled text, then the outcome sheet (AC10)", async ({ page, context }) => {
+  const s = state();
+  await context.route("https://wa.me/**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<title>wa</title>ok" }));
+  await login(page, s.owner.email, s.owner.password);
+  await page.goto("/app/leads?q=" + encodeURIComponent(leadName));
+  await page.getByRole("link", { name: leadName }).first().click();
+  await expect(page.getByRole("heading", { name: leadName })).toBeVisible();
+  const digits = phone.replace(/\D/g, "").slice(-10);
+  await expect(page.getByRole("link", { name: `Call ${leadName}` }).first()).toHaveAttribute("href", `tel:+91${digits}`);
+  await page.getByRole("button", { name: `WhatsApp ${leadName}` }).first().click();
+  const composer = page.getByRole("dialog");
+  const open = composer.getByRole("link", { name: "Open WhatsApp" });
+  await expect(open).toHaveAttribute("href", new RegExp(`^https://wa\\.me/91${digits}`));
+  const popup = context.waitForEvent("page");
+  await open.click();
+  await (await popup).close();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByTestId("outcome-save")).toBeVisible();
+  await sheet.getByTestId("outcome-save").click();
+  await expect(page.getByText("Logged", { exact: true })).toBeVisible();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByTestId("ledger-entry").first()).toContainText("WhatsApp");
+});
+
 test("Kanban: Won requires closing details; Lost requires a reason (AC7)", async ({ page }) => {
   const s = state();
   await login(page, s.owner.email, s.owner.password);

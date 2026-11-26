@@ -1,0 +1,84 @@
+{
+  "base": "http://localhost:3000",
+  "ranAt": "2026-11-26T05:28:58.376Z",
+  "results": [
+    {
+      "n": 33,
+      "name": "second tab's stale save is refused with 'This lead changed…'",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "n": 34,
+      "name": "bulk bar shows count; Delete asks 'Delete 2 leads?' and Cancel leaves data untouched",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "n": 58,
+      "name": "API key shown once (gone after reload), revoked key gets 401",
+      "pass": true,
+      "detail": "prefix cx_a512e…, after revoke HTTP 401"
+    },
+    {
+      "n": 53,
+      "name": "Settings → Lead sources: add works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "n": 30,
+      "name": "Today follow-ups: overdue badges shown; +1 h snooze confirms",
+      "pass": true,
+      "detail": "2 overdue badges"
+    },
+    {
+      "n": 44,
+      "name": "Add listing source list has no 'Portal (manual)' while the setting is off",
+      "pass": true,
+      "detail": "Own observation | Client provided | Partner"
+    },
+    {
+      "n": 50,
+      "name": "reports: 7 d vs 12 m ranges give different numbers; CSV downloads",
+      "pass": true,
+      "detail": "connex-conversion-by-stage.csv"
+    },
+    {
+      "n": 57,
+      "name": "audit log: Action filter narrows the list; no edit/delete controls",
+      "pass": true,
+      "detail": "101 → 6 rows"
+    },
+    {
+      "n": 66,
+      "name": "keyboard only: Log → Connected → Save works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "n": 52,
+      "name": "logo upload: 512 px PNG previewed as a ≤256 px data URL",
+      "pass": true,
+      "detail": "256 256 data:image/png;base64,"
+    },
+    {
+      "n": 55,
+      "name": "withdrawn-consent lead: WhatsApp button disabled with an explanation",
+      "pass": true,
+      "detail": "Consent withdrawn — messaging is blocked for this lead"
+    },
+    {
+      "n": 61,
+      "name": "admin stats show counts only, no lead names",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "n": 60,
+      "name": "customer edit: +30 d moves valid-until forward (not saved)",
+      "pass": true,
+      "detail": "(none) → 2026-12-26"
+    }
+  ]
+}
