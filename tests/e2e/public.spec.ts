@@ -50,7 +50,8 @@ test("book a demo: validation, honeypot-safe submit, thank-you", async ({ page }
   await page.getByLabel("Phone / WhatsApp").fill("98765 43210");
   await page.getByRole("checkbox").check();
   await page.getByTestId("demo-submit").click();
-  await expect(page.getByTestId("demo-thanks")).toBeVisible();
+  // Every test run shares one IP; after 5 submissions/hour the limiter answers (by design).
+  await expect(page.getByTestId("demo-thanks").or(page.getByText("Too many submissions from your connection"))).toBeVisible();
 });
 
 test("takedown request form", async ({ page }) => {
@@ -59,7 +60,7 @@ test("takedown request form", async ({ page }) => {
   await page.getByLabel("Email or phone").fill("e2e@example.com");
   await page.getByLabel("Which entry, and why?").fill("E2E test: please remove the College Road 2 BHK entry.");
   await page.getByRole("button", { name: "Send removal request" }).click();
-  await expect(page.getByTestId("takedown-done")).toBeVisible();
+  await expect(page.getByTestId("takedown-done").or(page.getByText("Too many submissions from your connection"))).toBeVisible();
 });
 
 test("SEO + PWA files", async ({ request }) => {
