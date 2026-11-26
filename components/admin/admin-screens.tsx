@@ -83,7 +83,7 @@ export function AdminHome() {
 
 export function NewCustomer() {
   const router = useRouter();
-  const [v, setV] = React.useState({ name: "", city: "", country: "IN", timezone: "Asia/Kolkata", currency: "INR", seat_limit: "5", valid_until: new Date(Date.now() + 30 * 86400e3).toISOString().slice(0, 10), rival_cap: "", portal_manual_allowed: false, owner_name: "", owner_email: "" });
+  const [v, setV] = React.useState(() => ({ name: "", city: "", country: "IN", timezone: "Asia/Kolkata", currency: "INR", seat_limit: "5", valid_until: new Date(Date.now() + 30 * 86400e3).toISOString().slice(0, 10), rival_cap: "", portal_manual_allowed: false, owner_name: "", owner_email: "" }));
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
   const [done, setDone] = React.useState<null | { orgId: string; password: string | null }>(null);
