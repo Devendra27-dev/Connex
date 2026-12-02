@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Outreach Launcher</title>
+<style>
+:root{
+  --bg:#0e1015; --panel:#151922; --panel2:#1c2130; --border:#2a3142; --text:#e8eaf0; --muted:#8f9bb0;
+  --accent:#5b8cff; --accent-ink:#fff; --ok:#3ecf8e; --warn:#ffb454; --danger:#ff5b7a; --chip:#232a3b;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#f4f5f8; --panel:#ffffff; --panel2:#f0f2f6; --border:#d8dce5; --text:#141821; --muted:#5b6577; --chip:#eceff5; --ok:#109a62; --warn:#b26a00; --danger:#d32f53; }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--border);padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.ghost{background:transparent}
+button.small{padding:4px 9px;font-size:12px}
+select,input[type=text],input[type=number],textarea{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:7px 10px}
+textarea{width:100%;resize:vertical}
+input[type=file]{display:none}
+a{color:var(--accent)}
+.kbd{display:inline-block;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:11px;color:var(--muted);margin-left:4px;font-weight:600}
+
+header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--panel)}
+header h1{font-size:17px;margin:0}
+header .sub{color:var(--muted);font-size:12px}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+main{max-width:1180px;margin:0 auto;padding:16px 20px 60px}
+
+#banner{border:1px solid var(--border);background:var(--panel);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px;display:none;line-height:1.7}
+#banner .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.okc{color:var(--ok)} .warnc{color:var(--warn)} .dangerc{color:var(--danger)} .muted{color:var(--muted)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.stat .n{font-size:22px;font-weight:700}
+.stat .l{font-size:12px;color:var(--muted)}
+.bar{height:5px;background:var(--chip);border-radius:9px;margin-top:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ok)}
+
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin-bottom:12px}
+.tab{background:none;border:none;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--muted)}
+.tab.on{color:var(--text);border-bottom-color:var(--accent)}
+.tab .c{font-size:11px;background:var(--chip);border-radius:99px;padding:1px 7px;margin-left:5px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input[type=text]{flex:1;min-width:180px}
+.toolbar .spacer{flex:1}
+
+.cards{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.card.sent{border-color:color-mix(in srgb,var(--ok) 55%,var(--border))}
+.card.closed{opacity:.6}
+.ctop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.cname{font-weight:700;font-size:15px;cursor:pointer}
+.cname:hover{color:var(--accent)}
+.csub{font-size:12px;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:3px}
+.meta span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cside{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.cside select{padding:4px 8px;font-size:12px}
+.due{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.due.new{color:var(--accent);border-color:var(--accent)}
+.due.due{color:var(--warn);border-color:var(--warn)}
+.due.sent,.due.pos{color:var(--ok);border-color:var(--ok)}
+.due.closed{color:var(--danger);border-color:var(--danger)}
+.pv{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px}
+.pvh{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--muted);margin-bottom:2px}
+.pvt{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tag{font-size:10.5px;padding:1px 7px;border-radius:99px;border:1px solid var(--border)}
+.tag.imp{color:var(--ok);border-color:var(--ok)}
+.tag.tpl{color:var(--warn);border-color:var(--warn)}
+.tag.edit{color:var(--accent);border-color:var(--accent)}
+.chrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chbtn.sent{background:color-mix(in srgb,var(--ok) 18%,var(--panel2));border-color:var(--ok)}
+.more{text-align:center;margin:14px 0}
+
+#empty{border:1px dashed var(--border);border-radius:14px;padding:34px 24px;text-align:center;color:var(--muted)}
+#empty h2{color:var(--text);margin:0 0 8px;font-size:18px}
+#empty ol{text-align:left;display:inline-block;margin:12px 0;line-height:1.9}
+
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:0;width:min(980px,96vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dh{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dh h3{margin:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db{padding:14px 18px;overflow:auto;max-height:calc(92vh - 130px)}
+.df{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+table.map{width:100%;border-collapse:collapse;font-size:13px}
+table.map td,table.map th{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+table.map th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+table.map td.sample{color:var(--muted);max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.map select{max-width:280px;width:100%}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.pill{background:var(--chip);border-radius:99px;padding:3px 10px;font-size:12px}
+.note{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;margin:10px 0;font-size:13px}
+.note.warn{border-color:var(--warn)}
+.note.bad{border-color:var(--danger)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.field span{color:var(--muted);font-size:12px}
+details summary{cursor:pointer;user-select:none}
+.radios label{display:block;margin:4px 0;cursor:pointer}
+
+#focus{position:fixed;inset:0;background:var(--bg);z-index:40;overflow:auto}
+.fx-top{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--border);padding:10px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;z-index:2}
+.fx-wrap{max-width:820px;margin:0 auto;padding:18px}
+.fx-name{font-size:22px;font-weight:700}
+.fx-ch{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 8px}
+.fx-ch button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,var(--panel2))}
+.fx-msg textarea{min-height:190px;font-size:14px;line-height:1.5}
+.fx-info{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin:6px 0 12px}
+.fx-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fx-actions .primary{font-size:15px;padding:10px 18px}
+.fx-out{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+.rawgrid{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin-top:8px;font-size:12.5px;word-break:break-word}
+.rawgrid .k{color:var(--muted)}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--border);padding:10px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:92vw;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.toast.show{opacity:1;pointer-events:auto}
+
+@media (max-width:640px){
+  header,main{padding-left:12px;padding-right:12px}
+  .ctop{flex-direction:column}
+  .cside{flex-direction:row;align-items:center;align-self:stretch;justify-content:space-between}
+  .fx-wrap{padding:12px}
+  .hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Outreach Launcher <span class="muted" style="font-size:11px;font-weight:400">v7</span></h1>
+    <div class="sub" id="subtitle">Import leads, sync your messages, launch every channel in one click.</div>
+  </div>
+  <div class="hbtns">
+    <button class="primary" data-act="pick" data-target="leadsInput">⬆ Leads file</button>
+    <button class="primary" data-act="pick" data-target="msgsInput">⬆ Messages file</button>
+    <button data-act="settings">⚙ Templates &amp; settings</button>
+    <button data-act="export" id="exportBtn">⬇ Export CSV</button>
+    <button data-act="backup" class="hide-sm">Backup</button>
+    <button data-act="pick" data-target="restoreInput" class="hide-sm">Restore</button>
+    <button data-act="reset" class="ghost">Reset</button>
+  </div>
+  <input type="file" id="leadsInput" accept=".csv,.tsv,.txt,text/csv">
+  <input type="file" id="msgsInput" accept=".csv,.tsv,.txt,text/csv">
+  <input type="file" id="restoreInput" accept=".json,application/json">
+</header>
+
+<main>
+  <div id="banner"></div>
+
+  <div id="empty">
+    <h2>Load your leads to start</h2>
+    <ol>
+      <li><b>Leads file</b> (CSV): any columns — business name, contact, email, phone, WhatsApp, Instagram, city, website…</li>
+      <li><b>Messages file</b> (CSV, optional): one row per lead with message columns like <i>Email DM</i>, <i>SMS DM</i>, <i>Instagram DM</i>, <i>Follow up 1</i>. Rows are matched to leads by email, phone, Instagram, website or name — you review and fix matches before applying.</li>
+      <li>Press <b>▶ Start launching</b> and work through the queue: one key opens the channel with the message ready, the round is logged and the follow-up is scheduled.</li>
+    </ol>
+    <div>Messages can also live in the leads file itself. Templates with <code>{{first_name}}</code>, <code>{{company}}</code> and spintax <code>{Hi|Hey}</code> fill in anything that's missing.</div>
+    <p><a href="#" data-act="sample" data-which="leads">Download sample leads CSV</a> · <a href="#" data-act="sample" data-which="msgs">Download sample messages CSV</a></p>
+  </div>
+
+  <div id="app" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="Search name, email, phone, city, notes…">
+      <select id="filter">
+        <option value="all">All leads</option>
+        <option value="imported">Has imported message</option>
+        <option value="noimport">No imported message (template)</option>
+        <option value="email">Has email</option>
+        <option value="phone">Has phone</option>
+        <option value="whatsapp">Has WhatsApp</option>
+        <option value="instagram">Has Instagram</option>
+        <option value="linkedin">Has LinkedIn</option>
+      </select>
+      <label class="muted" style="font-size:12px;display:flex;gap:5px;align-items:center"><input type="checkbox" id="compact"> Compact</label>
+      <span class="spacer"></span>
+      <button class="primary" data-act="launch">▶ Start launching</button>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="more" id="more"></div>
+  </div>
+</main>
+
+<!-- Column mapping / sync dialog -->
+<dialog id="mapDlg">
+  <div class="dh"><h3 id="mapTitle">Import</h3><button class="ghost small" data-act="closedlg">✕</button></div>
+  <div class="db">
+    <div id="mapPreview"></div>
+    <details id="mapColsWrap" open>
+      <summary><b>Columns</b> <span class="muted">— check what each column was detected as; change anything that's wrong</span></summary>
+      <table class="map"><thead><tr><th>Column</th><th>Example</th><th>Use as</th></tr></thead><tbody id="mapCols"></tbody></table>
+    </details>
+  </div>
+  <div class="df" id="mapFoot"></div>
+</dialog>
+
+<!-- Settings dialog -->
+<dialog id="setDlg">
+  <div class="dh"><h3>Templates &amp; settings</h3><button class="ghost small" data-act="closedlg">✕</button></div>
+  <div class="db" id="setBody"></div>
+  <div class="df"><button data-act="closedlg">Cancel</button><button class="primary" data-act="savesettings">Save</button></div>
+</dialog>
+
+<!-- Focus / launcher mode -->
+<div id="focus" hidden>
+  <div class="fx-top">
+    <div><b>Launcher</b> <span class="muted" id="fxPos"></span></div>
+    <div style="display:flex;gap:6px">
+      <button data-act="fxprev">← Prev</button>
+      <button data-act="fxnext">Next →</button>
+      <button data-act="fxclose">✕ Close <span class="kbd">Esc</span></button>
+    </div>
+  </div>
+  <div class="fx-wrap" id="fxBody"></div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span><button class="small" id="toastUndo" hidden>Undo</button></div>
+
+<script>
+(function(){
+"use strict";
+
+/* =========================================================================
+   Constants
+   ========================================================================= */
+var LS_KEY = "connexOutreach_v7";
+var DAY = 864e5;
+var ROUND_LABELS = ["Opener", "Follow-up 1", "Follow-up 2", "Follow-up 3"];
+var STATUS = {
+  "new":"New", contacted:"Contacted", replied:"Replied", interested:"Interested", booked:"Meeting booked",
+  won:"Won", notinterested:"Not interested", bounced:"Bad contact info", noreply:"No reply", skip:"Skipped"
+};
+var ACTIVE = {"new":1, contacted:1};
+var POSITIVE = {replied:1, interested:1, booked:1, won:1};
+var CLOSED = {notinterested:1, bounced:1, noreply:1, skip:1};
+
+var CH = {
+  email:     {label:"Email",     icon:"✉",  key:"1"},
+  whatsapp:  {label:"WhatsApp",  icon:"🟢", key:"2"},
+  sms:       {label:"SMS",       icon:"💬", key:"3"},
+  instagram: {label:"Instagram", icon:"📸", key:"4"},
+  linkedin:  {label:"LinkedIn",  icon:"💼", key:"5"},
+  call:      {label:"Call",      icon:"📞", key:"6"}
+};
+var CH_ORDER = ["email","whatsapp","sms","instagram","linkedin","call"];
+// Which imported message columns a channel may use, in priority order.
+var CHAIN = {
+  email:["email","generic"],
+  sms:["sms","imessage","whatsapp","generic"],
+  whatsapp:["whatsapp","sms","imessage","generic"],
+  instagram:["instagram","generic","linkedin"],
+  linkedin:["linkedin","instagram","generic"]
+};
+var FAMILY = {email:"email", sms:"short", whatsapp:"short", instagram:"social", linkedin:"social"};
+var FAMILY_LABEL = {email:"Email", short:"SMS / WhatsApp", social:"Instagram / LinkedIn"};
+
+var ID_ROLES = [
+  ["ignore","— ignore —"], ["company","Business / company name"], ["contact","Contact person name"], ["first","First name"], ["line","Personalized opening line → {{opening_line}}"],
+  ["email","Email"], ["phone","Phone"], ["whatsapp","WhatsApp number"], ["haswa","Has WhatsApp? (yes/no)"],
+  ["instagram","Instagram handle / URL"], ["igthread","Instagram thread ID"], ["linkedin","LinkedIn URL"],
+  ["website","Website"], ["city","City / location"], ["status","Status"], ["notes","Notes"], ["extra","Extra info (keep, usable as {{variable}})"]
+];
+var MSG_CH = [["email","Email body"],["subject","Email subject"],["sms","SMS"],["imessage","iMessage"],["whatsapp","WhatsApp"],["instagram","Instagram DM"],["linkedin","LinkedIn"],["generic","Any channel"]];
+
+var DEFAULT_SETTINGS = {
+  senderName:"", cc:"1", cadence:[3,4,7], windowH:6, email:"gmail", gmailUser:"", wa:"app", waAllPhones:false,
+  sms:"textjuice", smsLimit:142, goal:50,
+  tpl:{
+    subject:"Quick question for {{company}}",
+    email:[
+      "Hi {{first_name}},\n\n{{opening_line|}}\n\nI came across {{company}} and had a quick idea that could help you get more customers in {{city|your area}}.\n\nWould you be open to a 10-minute call this week?\n\n{Best|Thanks},\n{{my_name}}",
+      "Hi {{first_name}},\n\nJust bumping this up in case it got buried. Happy to send a short example first if that's easier.\n\n{{my_name}}",
+      "Hi {{first_name}},\n\nNot sure if this is a priority right now for {{company}} — should I check back in a couple of months?\n\n{{my_name}}",
+      "Hi {{first_name}},\n\nI'll close the loop here. If you ever want help with this, just reply and I'll pick it up.\n\n{{my_name}}"
+    ],
+    short:[
+      "{Hi|Hey} {{first_name}}, this is {{my_name}}. Quick idea for {{company}} — open to a 10 min chat this week?",
+      "Hi {{first_name}}, just following up on my last message. Worth a quick chat?",
+      "Hi {{first_name}} — should I check back later, or is now a good time?",
+      "Last note from me {{first_name}} — reply anytime if you'd like to chat."
+    ],
+    social:[
+      "{Hey|Hi} {{first_name}}! {{opening_line|Love what you're doing at {{company}}.}} I had a quick idea that could bring you more customers — mind if I share?",
+      "Hey {{first_name}}, just bumping this in case it got lost 🙂",
+      "Hi {{first_name}} — still happy to share that idea for {{company}} if useful!",
+      "Last ping from me — feel free to reach out anytime 🙌"
+    ]
+  }
+};
+
+/* =========================================================================
+   State & persistence
+   ========================================================================= */
+var S = { leads:[], settings:clone(DEFAULT_SETTINGS), leadsFile:null, msgFile:null, view:"queue", search:"", filter:"all", shown:60, compact:false };
+var SESSION = {};          // uid -> queue group at the moment it was first touched this session (keeps cards in place)
+var F = null;              // focus mode state {list:[uid], i, ch}
+
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function cfg(){ return S.settings; }
+function mergeSettings(saved){
+  var s = clone(DEFAULT_SETTINGS);
+  if(!saved) return s;
+  Object.keys(saved).forEach(function(k){ if(k !== "tpl") s[k] = saved[k]; });
+  if(saved.tpl){
+    ["subject"].forEach(function(k){ if(typeof saved.tpl[k] === "string") s.tpl.subject = saved.tpl[k]; });
+    ["email","short","social"].forEach(function(f){
+      if(Array.isArray(saved.tpl[f])) for(var i=0;i<4;i++){ if(typeof saved.tpl[f][i] === "string") s.tpl[f][i] = saved.tpl[f][i]; }
+    });
+  }
+  if(!Array.isArray(s.cadence) || !s.cadence.length) s.cadence = [3,4,7];
+  return s;
+}
+
+var saveTimer = null, dirty = false;
+function save(){ dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 250); }
+function saveNow(){
+  if(!dirty) return; dirty = false;
+  var payload = {v:7, leads:S.leads, settings:S.settings, leadsFile:S.leadsFile, msgFile:S.msgFile, view:S.view, compact:S.compact};
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(payload)); }
+  catch(e){
+    try{
+      payload.msgFile = S.msgFile ? Object.assign({}, S.msgFile, {rows:null}) : null;
+      localStorage.setItem(LS_KEY, JSON.stringify(payload));
+      toast("Browser storage is nearly full — the messages file won't auto re-sync. Use Backup to be safe.");
+    }catch(e2){ toast("Couldn't save progress: browser storage is full or blocked. Export a Backup now!"); }
+  }
+}
+window.addEventListener("beforeunload", saveNow);
+window.addEventListener("pagehide", saveNow);
+
+function normalizeLead(l){
+  var d = {company:"",contact:"",first:"",line:"",emails:[],phones:[],wa:"",hasWa:null,ig:"",igThread:"",igUrl:"",li:"",website:"",city:"",
+           csvStatus:"",raw:[],msgs:{},msgSrc:{},dm:{},dmSrc:{},over:{},status:"new",step:0,lastRoundAt:0,nextAt:0,statusAt:0,touches:[],notes:"",row:0};
+  Object.keys(d).forEach(function(k){ if(l[k] === undefined || l[k] === null && k !== "hasWa") l[k] = d[k]; });
+  if(!l.uid) l.uid = newUid(l.row || 0);
+  if(!STATUS[l.status]) l.status = "new";
+  return l;
+}
+function load(){
+  try{
+    var d = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if(d && Array.isArray(d.leads)){
+      S.leads = d.leads.map(normalizeLead);
+      S.settings = mergeSettings(d.settings);
+      S.leadsFile = d.leadsFile || null;
+      S.msgFile = d.msgFile || null;
+      S.view = d.view || "queue";
+      S.compact = !!d.compact;
+      return true;
+    }
+  }catch(e){ console.error(e); }
+  S.settings = mergeSettings(null);
+  return false;
+}
+
+/* =========================================================================
+   Small utilities
+   ========================================================================= */
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function enc(s){ return encodeURIComponent(s == null ? "" : s); }
+function newUid(i){ return "L" + Date.now().toString(36) + (i||0).toString(36) + Math.random().toString(36).slice(2,7); }
+function pushU(arr, v){ if(v && arr.indexOf(v) === -1) arr.push(v); }
+function hash(s){ var h = 2166136261; s = String(s); for(var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function startOfDay(t){ var d = new Date(t); d.setHours(0,0,0,0); return d.getTime(); }
+function fmtDate(t){ return new Date(t).toLocaleDateString(undefined, {weekday:"short", month:"short", day:"numeric"}); }
+function ago(t){ var m = Math.round((Date.now()-t)/60000); if(m < 1) return "just now"; if(m < 60) return m + "m ago"; var h = Math.round(m/60); return h < 24 ? h + "h ago" : Math.round(h/24) + "d ago"; }
+function normHeader(h){ return String(h||"").toLowerCase().replace(/[^a-z0-9]+/g,""); }
+
+var toastTimer = null, toastUndoFn = null;
+function toast(msg, undo){
+  $("#toastMsg").textContent = msg;
+  toastUndoFn = undo || null;
+  $("#toastUndo").hidden = !undo;
+  $("#toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ $("#toast").classList.remove("show"); toastUndoFn = null; }, undo ? 7000 : 3800);
+}
+$("#toastUndo").addEventListener("click", function(){ if(toastUndoFn){ toastUndoFn(); toastUndoFn = null; } $("#toast").classList.remove("show"); });
+
+function copyText(text){
+  if(!text) return false;
+  var active = document.activeElement, ok = false;
+  try{
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    ok = document.execCommand("copy"); ta.remove();
+  }catch(e){}
+  if(!ok && navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).catch(function(){ toast("Couldn't copy — select the text and copy it manually."); });
+    ok = true;
+  }
+  if(active && active.focus && active !== document.body) try{ active.focus({preventScroll:true}); }catch(e){}
+  return ok;
+}
+function download(name, text, type){
+  var blob = new Blob([text], {type: type || "text/csv;charset=utf-8"});
+  var url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+}
+function csvCell(v){ v = v == null ? "" : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
+
+/* =========================================================================
+   File reading & CSV parsing
+   ========================================================================= */
+function readFile(file){
+  return new Promise(function(resolve, reject){
+    var r = new FileReader();
+    r.onload = function(){
+      var b = new Uint8Array(r.result), text;
+      try{
+        if(b[0] === 0xFF && b[1] === 0xFE) text = new TextDecoder("utf-16le").decode(b);
+        else if(b[0] === 0xFE && b[1] === 0xFF) text = new TextDecoder("utf-16be").decode(b);
+        else { try{ text = new TextDecoder("utf-8", {fatal:true}).decode(b); } catch(e){ text = new TextDecoder("windows-1252").decode(b); } }
+        resolve(text.replace(/^﻿/, ""));
+      }catch(e){ reject(e); }
+    };
+    r.onerror = function(){ reject(new Error("Couldn't read the file.")); };
+    r.readAsArrayBuffer(file);
+  });
+}
+function parseCSV(text){
+  var delim = ",", counts = {",":0, ";":0, "\t":0}, q = false, k, c;
+  for(k=0; k<text.length; k++){ c = text[k]; if(c === '"'){ q = !q; continue; } if(!q && (c === "\n" || c === "\r")) break; if(!q && counts[c] !== undefined) counts[c]++; }
+  if(counts[";"] > counts[delim]) delim = ";";
+  if(counts["\t"] > counts[delim]) delim = "\t";
+  var rows = [], row = [], field = "", inQ = false, i = 0, n = text.length;
+  while(i < n){
+    c = text[i];
+    if(inQ){
+      if(c === '"'){ if(text[i+1] === '"'){ field += '"'; i += 2; continue; } inQ = false; i++; continue; }
+      field += c; i++; continue;
+    }
+    if(c === '"' && field === ""){ inQ = true; i++; continue; }
+    if(c === delim){ row.push(field); field = ""; i++; continue; }
+    if(c === "\r"){ i++; continue; }
+    if(c === "\n"){ row.push(field); rows.push(row); row = []; field = ""; i++; continue; }
+    field += c; i++;
+  }
+  if(field.length || row.length){ row.push(field); rows.push(row); }
+  return rows;
+}
+function toTable(text){
+  var rows = parseCSV(text);
+  var hi = -1;
+  for(var i=0; i<Math.min(rows.length, 8); i++){ if(rows[i].filter(function(c){ return c.trim(); }).length >= 2){ hi = i; break; } }
+  if(hi < 0) hi = 0;
+  if(!rows[hi]) throw new Error("The file appears to be empty.");
+  var seen = {};
+  var headers = rows[hi].map(function(h, i){
+    h = h.trim() || ("Column " + (i+1));
+    if(seen[h]){ seen[h]++; h = h + " (" + seen[h] + ")"; } else seen[h] = 1;
+    return h;
+  });
+  var body = rows.slice(hi+1)
+    .filter(function(r){ return r.some(function(c){ return c.trim(); }); })
+    .map(function(r){ return headers.map(function(_, i){ return (r[i] == null ? "" : r[i]).trim(); }); });
+  if(!body.length) throw new Error("No data rows found below the header row.");
+  return {headers:headers, rows:body};
+}
+
+/* =========================================================================
+   Value cleaning & identity helpers
+   ========================================================================= */
+var EMAIL_RE = /[A-Z0-9._%+'-]+@[A-Z0-9.-]+\.[A-Z]{2,}/ig;
+var PLACEHOLDER = /^(n\/?a|na|none|null|nil|unknown|not (found|verified|available|listed)|no( insta(gram)?| ig| handle| email| phone| website| whatsapp)?|-+|—|\?+|tbd|0|#n\/a|#value!|undefined)$/i;
+var FREE_MAIL = {"gmail.com":1,"googlemail.com":1,"yahoo.com":1,"hotmail.com":1,"outlook.com":1,"icloud.com":1,"aol.com":1,"live.com":1,"msn.com":1,"me.com":1,"mac.com":1,"protonmail.com":1,"proton.me":1,"ymail.com":1,"gmx.com":1,"rediffmail.com":1,"mail.com":1,"zoho.com":1,"yandex.com":1,"hotmail.co.uk":1,"yahoo.co.in":1,"yahoo.co.uk":1};
+var SOCIAL_HOSTS = ["instagram.com","facebook.com","fb.com","linkedin.com","twitter.com","x.com","tiktok.com","youtube.com","google.com","goo.gl","yelp.com","wa.me","whatsapp.com","linktr.ee","bit.ly","business.site","wixsite.com","squarespace.com","godaddysites.com","sites.google.com","maps.app.goo.gl"];
+var NAME_STOP = {the:1,llc:1,inc:1,ltd:1,co:1,corp:1,corporation:1,company:1,pvt:1,"private":1,limited:1,plc:1,group:1,and:1,of:1,llp:1,gmbh:1,pllc:1,pc:1};
+
+function clean(v){ v = String(v == null ? "" : v).trim(); return PLACEHOLDER.test(v) ? "" : v; }
+function isEmail(v){ return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(String(v).trim()); }
+function isPhoneish(v){ v = String(v).trim(); return /^\+?[\d\s().\-\/]{7,22}$/.test(v) && v.replace(/\D/g,"").length >= 7; }
+function extractPhone(v){ v = clean(v); if(!v) return ""; var m = v.match(/\+?\(?\d[\d\s().\-]{5,}\d/); return m ? m[0].trim() : ""; }
+function last10(v){ var d = String(v||"").replace(/\D/g,""); return d.length >= 7 ? d.slice(-10) : ""; }
+function igHandle(v){
+  v = clean(v); if(!v) return "";
+  var m = v.match(/instagram\.com\/([A-Za-z0-9_.]+)/i);
+  if(m) return /^(p|reel|reels|direct|stories|explore|accounts)$/i.test(m[1]) ? "" : m[1];
+  if(/[\/:]/.test(v)) return "";
+  m = v.match(/^@?([A-Za-z0-9_.]{2,30})$/);
+  return m ? m[1] : "";
+}
+function liUrl(v){ v = clean(v); if(!/linkedin\.com\//i.test(v)) return ""; return /^https?:/i.test(v) ? v : "https://" + v.replace(/^\/+/,""); }
+function domainOf(v){
+  v = clean(v); if(!v || /\s/.test(v)) return "";
+  try{
+    var h = new URL(/^https?:\/\//i.test(v) ? v : "http://" + v).hostname.toLowerCase().replace(/^www\./,"");
+    if(h.indexOf(".") === -1) return "";
+    for(var i=0;i<SOCIAL_HOSTS.length;i++){ var s = SOCIAL_HOSTS[i]; if(h === s || h.slice(-s.length-1) === "." + s) return ""; }
+    return h;
+  }catch(e){ return ""; }
+}
+function normName(v){
+  return clean(v).normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/&/g," and ")
+    .replace(/[^a-z0-9]+/g," ").split(" ").filter(function(t){ return t && !NAME_STOP[t]; }).join(" ");
+}
+function nameSim(a, b){
+  if(a === b) return 1;
+  if(a.length >= 5 && b.length >= 5 && (a.indexOf(b) !== -1 || b.indexOf(a) !== -1)) return 0.85;
+  var A = a.split(" "), B = b.split(" "), hit = 0;
+  A.forEach(function(t){ if(B.indexOf(t) !== -1) hit++; });
+  return 2*hit / (A.length + B.length);
+}
+
+/* =========================================================================
+   Column role detection
+   ========================================================================= */
+function msgRole(n){
+  var ch = "generic", m, r = 0;
+  if(/subject/.test(n)) ch = "subject";
+  else if(/insta|^ig|ig(dm|msg|message)/.test(n)) ch = "instagram";
+  else if(/linkedin|^li(dm|msg|message)/.test(n)) ch = "linkedin";
+  else if(/imessage|imsg/.test(n)) ch = "imessage";
+  else if(/whatsapp|^wa(dm|msg|message)/.test(n)) ch = "whatsapp";
+  else if(/sms|text|phone/.test(n)) ch = "sms";
+  else if(/mail/.test(n)) ch = "email";
+  if((m = n.match(/(?:followup|fu|bump|reminder|nudge)(\d)/))) r = +m[1];
+  else if(/followup|bump|reminder|nudge|fu$/.test(n)) r = 1;
+  else if((m = n.match(/(?:step|touch|day|msg|message|email|mail|dm|sms|text|line)(\d)/))) r = Math.max(0, +m[1] - 1);
+  return "msg:" + ch + ":" + Math.min(r, 3);
+}
+function detectRole(h, vals){
+  var n = normHeader(h);
+  var frac = function(f){ return vals.length ? vals.filter(f).length / vals.length : 0; };
+  var avgLen = vals.length ? vals.reduce(function(a, v){ return a + v.length; }, 0) / vals.length : 0;
+  if(/(openingline|personali[sz]edline|personali[sz]ation|icebreaker|firstline|customline|^hook$|^opener$|openingsentence)/.test(n) && !/(dm|message|msg|email|sms|text|subject)/.test(n)) return "line";
+  var msgHeader = /(dm|message|msg|script|opener|opening|pitch|body|copy|subject|followup|bump|template|sms|imessage|reminder|nudge)/.test(n)
+                  && !/(threadid|status|notes?$|^has|available|verified|number|handle|url$|address|count|date|sent$)/.test(n);
+  var proseCol = avgLen > 60 && frac(function(v){ return / /.test(v); }) > 0.8 && !/(note|desc|about|bio|review|summary|reason|comment|address|categor|keyword|service|tag|industry|research|insight|why)/.test(n);
+  if(msgHeader || (proseCol && /(line|text|email|ig|insta|wa|whatsapp|li)/.test(n))) return msgRole(n);
+  if(/thread/.test(n)) return "igthread";
+  if(frac(isEmail) > 0.6) return "email";
+  if(frac(function(v){ return /instagram\.com/i.test(v); }) > 0.5) return "instagram";
+  if(frac(function(v){ return /linkedin\.com/i.test(v); }) > 0.5) return "linkedin";
+  if(/whatsapp/.test(n) && (/(has|on|available|verified|^is|yn|yesno|exists)/.test(n) || frac(function(v){ return /^(yes|no|y|n|true|false|0|1)\b/i.test(v); }) > 0.6)) return "haswa";
+  if(/whatsapp|^wa(number|no|phone|num)?$/.test(n)) return "whatsapp";
+  if(/insta|^ig($|handle|user|account|profile|url|link)/.test(n)) return "instagram";
+  if(/linkedin/.test(n)) return "linkedin";
+  if(/e?mail/.test(n)) return "email";
+  if(/phone|mobile|cell|^tel|contactno|contactnumber|^number$|^ph$/.test(n) || frac(isPhoneish) > 0.7) return "phone";
+  if(/facebook|twitter|tiktok|youtube|yelp|maps|gmb|googlebusiness/.test(n)) return "extra";
+  if(/website|domain|^url$|^site$|web$|^link$/.test(n) || frac(function(v){ return /^(https?:\/\/|www\.)/i.test(v); }) > 0.6) return "website";
+  if(/firstname|^first$|^fname$/.test(n)) return "first";
+  if(/lastname|surname|^lname$/.test(n)) return "extra";
+  if(/decisionmaker|contactname|contactperson|ownername|^owner$|fullname|personname|^contact$|^person$|founder|^ceo$|manager/.test(n)) return "contact";
+  if(/company|business|brand|organi[sz]ation|agency|store|shop|clinic|restaurant|firm|practice|account(name)?$|^lead$|^leads$|^client$|^prospect$/.test(n)) return "company";
+  if(/^(lead|client|prospect|customer)?name$/.test(n)) return "name";
+  if(/^(city|location|town|area|region|suburb|locality)$|city/.test(n)) return "city";
+  if(/status|stage/.test(n)) return "status";
+  if(/note|comment/.test(n)) return "notes";
+  if(proseCol) return msgRole(n);
+  return "extra";
+}
+function detectRoles(t){
+  var roles = t.headers.map(function(h, i){
+    var vals = [];
+    for(var r=0; r<t.rows.length && vals.length<25; r++){ var v = clean(t.rows[r][i]); if(v) vals.push(v); }
+    return detectRole(h, vals);
+  });
+  var hasCompany = roles.indexOf("company") !== -1, hasContact = roles.indexOf("contact") !== -1, seenCity = false;
+  return roles.map(function(r){
+    if(r === "name") return hasCompany ? "contact" : (hasContact ? "company" : "company");
+    if(r === "city"){ if(seenCity) return "extra"; seenCity = true; }
+    return r;
+  });
+}
+
+/* =========================================================================
+   Row extraction & matching keys
+   ========================================================================= */
+function extract(headers, row, roles){
+  var x = {company:"",contact:"",first:"",line:"",emails:[],phones:[],wa:"",hasWa:null,ig:"",igThread:"",igUrl:"",li:"",website:"",city:"",
+           status:"",notes:"",msgs:{},msgCols:{},raw:[]};
+  headers.forEach(function(h, i){
+    var v = (row[i] == null ? "" : String(row[i])).trim(), role = roles[i] || "ignore";
+    if(role === "ignore") return;
+    if(role.indexOf("msg:") === 0){
+      if(v){ var k = role.slice(4); if(!x.msgs[k]){ x.msgs[k] = v; x.msgCols[k] = h; } }
+      return;
+    }
+    x.raw.push([h, v]);
+    var c = clean(v); if(!c) return;
+    var p;
+    switch(role){
+      case "company": x.company = x.company || c; break;
+      case "contact": x.contact = x.contact || c; break;
+      case "first": x.first = x.first || c; break;
+      case "line": x.line = x.line || c; break;
+      case "email": (c.match(EMAIL_RE) || []).forEach(function(e){ pushU(x.emails, e.toLowerCase()); }); break;
+      case "phone": p = extractPhone(c); if(p) pushU(x.phones, p); break;
+      case "whatsapp":
+        p = extractPhone(c);
+        if(p) x.wa = x.wa || p;
+        else if(/^(yes|y|true)\b/i.test(c)) x.hasWa = true;
+        else if(/^(no|n|false)\b/i.test(c)) x.hasWa = false;
+        break;
+      case "haswa": x.hasWa = /^\s*(yes|y|true|1|✓|✔)/i.test(c); p = extractPhone(c); if(p) x.wa = x.wa || p; break;
+      case "instagram": p = igHandle(c); if(p) x.ig = x.ig || p; if(/instagram\.com/i.test(c)) x.igUrl = x.igUrl || c; break;
+      case "igthread": x.igThread = x.igThread || c.replace(/.*\/t\//,"").replace(/\/.*$/,""); break;
+      case "linkedin": x.li = x.li || liUrl(c); break;
+      case "website": x.website = x.website || c; break;
+      case "city": x.city = x.city || c; break;
+      case "status": x.status = x.status || c; break;
+      case "notes": x.notes = x.notes || c; break;
+    }
+    // Value scan: identifiers hiding in other columns.
+    if(role !== "email" && role !== "notes") (c.match(EMAIL_RE) || []).forEach(function(e){ pushU(x.emails, e.toLowerCase()); });
+    if(role !== "instagram" && /instagram\.com\//i.test(c)){ p = igHandle(c); if(p) x.ig = x.ig || p; }
+    if(role !== "linkedin" && /linkedin\.com\/(in|company)\//i.test(c)) x.li = x.li || liUrl(c);
+  });
+  if(x.hasWa === true && !x.wa) x.wa = x.phones[0] || "";
+  if(x.hasWa === false) x.wa = "";
+  return x;
+}
+function keysOf(x){
+  var out = {};
+  function add(k, w){ if(k && !(out[k] >= w)) out[k] = w; }
+  (x.emails || []).forEach(function(e){ add("e:" + e, 100); var d = e.split("@")[1]; if(d && !FREE_MAIL[d]) add("d:" + d, 60); });
+  (x.phones || []).concat([x.wa]).forEach(function(p){ var d = last10(p); if(d) add("p:" + d, 95); });
+  if(x.ig) add("i:" + x.ig.toLowerCase(), 95);
+  if(x.igThread) add("t:" + x.igThread, 95);
+  if(x.li) add("l:" + x.li.toLowerCase().replace(/^https?:\/\/([a-z]+\.)?/,"").replace(/[?#].*$/,"").replace(/\/+$/,""), 95);
+  var d = domainOf(x.website); if(d) add("d:" + d, 70);
+  [x.company, x.contact].forEach(function(n){ var nn = normName(n); if(nn.length >= 3) add("n:" + nn, 60); });
+  return out;
+}
+var VIA_LABEL = {e:"email", p:"phone", i:"Instagram", t:"IG thread", l:"LinkedIn", d:"website/domain", n:"name", f:"similar name", m:"manual", o:"row order"};
+
+function buildIndex(leads){
+  var idx = {}, names = [];
+  leads.forEach(function(l, li){
+    var ks = keysOf(l);
+    Object.keys(ks).forEach(function(k){ (idx[k] = idx[k] || []).push(li); });
+    names[li] = [l.company, l.contact].map(normName).filter(function(n){ return n.length >= 4; });
+  });
+  return {idx:idx, names:names};
+}
+function candidatesFor(x, I, leads, fuzzy){
+  var score = {}, via = {};
+  var ks = keysOf(x);
+  Object.keys(ks).forEach(function(k){
+    var hits = I.idx[k]; if(!hits) return;
+    var w = hits.length > 1 ? ks[k] - 20 : ks[k];
+    hits.forEach(function(li){
+      var cur = score[li] || 0;
+      score[li] = Math.max(cur, w) + (cur ? 5 : 0);
+      if(!via[li] || w > via[li].w) via[li] = {w:w, k:k[0]};
+    });
+  });
+  if(fuzzy && !Object.keys(score).length){
+    var names = [x.company, x.contact].map(normName).filter(function(n){ return n.length >= 4; });
+    if(names.length) leads.forEach(function(l, li){
+      var best = 0;
+      names.forEach(function(a){ I.names[li].forEach(function(b){ var s = nameSim(a, b); if(s > best) best = s; }); });
+      if(best >= 0.67){ score[li] = Math.round(25 + 30*best); via[li] = {k:"f"}; }
+    });
+  }
+  return Object.keys(score).map(function(li){ return {li:+li, s:score[li], via:via[li].k}; })
+    .sort(function(a, b){ return b.s - a.s; }).slice(0, 5);
+}
+function assignRows(cands, manual, leads){
+  var res = cands.map(function(){ return null; }), used = {}, forced = {};
+  Object.keys(manual || {}).forEach(function(ri){
+    if(ri === "__order") return;
+    var uid = manual[ri];
+    if(uid === "-"){ forced[ri] = 1; return; }
+    for(var li=0; li<leads.length; li++){ if(leads[li].uid === uid){ if(!used[li]){ res[ri] = {li:li, s:999, via:manual.__order && manual.__order[ri] ? "o" : "m"}; used[li] = 1; } break; } }
+  });
+  var order = cands.map(function(_, i){ return i; })
+    .filter(function(i){ return !res[i] && !forced[i] && cands[i].length; })
+    .sort(function(a, b){ return cands[b][0].s - cands[a][0].s; });
+  order.forEach(function(i){
+    var top = cands[i][0];
+    var list = cands[i].filter(function(c){ return !used[c.li] && (c === top || c.s >= 60); });
+    if(!list.length || list[0].s < 40) return;
+    if(list.length > 1 && list[0].s === list[1].s && list[0].s < 90) return;      // ambiguous: let the user pick
+    res[i] = list[0]; used[list[0].li] = 1;
+  });
+  return res;
+}
+function computeSync(table, roles, manual){
+  var I = buildIndex(S.leads);
+  var xs = table.rows.map(function(r){ return extract(table.headers, r, roles); });
+  var cands = xs.map(function(x){ return candidatesFor(x, I, S.leads, true); });
+  return {xs:xs, cands:cands, res:assignRows(cands, manual, S.leads)};
+}
+
+/* =========================================================================
+   Leads import / messages sync
+   ========================================================================= */
+function statusFromCsv(s){
+  s = (s || "").toLowerCase().trim();
+  if(!s) return "new";
+  if(/not ?interested|declin|reject|unsub|stop/.test(s)) return "notinterested";
+  if(/bounce|invalid|wrong (number|email)|bad/.test(s)) return "bounced";
+  if(/^won|closed ?won|signed|^client|customer/.test(s)) return "won";
+  if(/book|meeting|call sched/.test(s)) return "booked";
+  if(/interested/.test(s)) return "interested";
+  if(/repl|respond/.test(s)) return "replied";
+  if(/^(done|sent|contacted|messaged|dm'?d|reached|emailed|texted|complete)/.test(s)) return "contacted";
+  return "new";
+}
+function buildLead(x, i, file){
+  var l = normalizeLead({row:i});
+  ["company","contact","first","line","emails","phones","wa","hasWa","ig","igThread","igUrl","li","website","city","raw","notes"].forEach(function(k){ l[k] = x[k]; });
+  l.csvStatus = x.status;
+  l.msgs = x.msgs;
+  Object.keys(x.msgs).forEach(function(k){ l.msgSrc[k] = file + " › " + x.msgCols[k]; });
+  l.status = statusFromCsv(x.status);
+  if(l.status === "contacted"){ l.step = 1; l.nextAt = Date.now() + (cfg().cadence[0] || 3) * DAY; }
+  l.statusAt = Date.now();
+  return l;
+}
+var PROGRESS_FIELDS = ["uid","status","step","lastRoundAt","nextAt","statusAt","touches","over","dm","dmSrc"];
+function importLeads(table, roles, mode, file){
+  var xs = table.rows.map(function(r){ return extract(table.headers, r, roles); });
+  var fresh = xs.map(function(x, i){ return buildLead(x, i, file); });
+  var kept = 0, dups = 0, old = S.leads;
+  if(mode === "add" && old.length){
+    var I = buildIndex(old), base = old.length;
+    fresh.forEach(function(l){
+      var c = candidatesFor(l, I, old, false);
+      if(c.length && c[0].s >= 60){ dups++; return; }
+      l.row = base++; old.push(l);
+    });
+  } else if(mode === "replace" && old.length){
+    var I2 = buildIndex(old), used = {};
+    fresh.forEach(function(l){
+      var c = candidatesFor(l, I2, old, false).filter(function(c){ return !used[c.li] && c.s >= 60; });
+      if(!c.length) return;
+      var o = old[c[0].li]; used[c[0].li] = 1; kept++;
+      PROGRESS_FIELDS.forEach(function(k){ l[k] = o[k]; });
+      if(o.notes && o.notes !== l.notes) l.notes = l.notes ? o.notes + (o.notes.indexOf(l.notes) === -1 ? "\n" + l.notes : "") : o.notes;
+    });
+    S.leads = fresh;
+  } else {
+    S.leads = fresh;
+    SESSION = {};
+  }
+  S.leadsFile = {name:file, at:Date.now(), count:S.leads.length};
+  var msg = (mode === "add" ? (fresh.length - dups) + " leads added" + (dups ? ", " + dups + " duplicates skipped" : "") : S.leads.length + " leads loaded") +
+            (kept ? " · progress kept for " + kept : "");
+  S.leadsFile.note = msg;
+  var resynced = "";
+  if(S.msgFile && S.msgFile.rows){ var r = applySync(S.msgFile, S.msgFile.roles, S.msgFile.manual || {}, true, S.msgFile.name); resynced = " · messages re-synced (" + r.matched + "/" + r.total + ")"; }
+  save(); refresh();
+  toast(msg + resynced);
+}
+function applySync(table, roles, manual, replaceOld, file){
+  var R = computeSync(table, roles, manual);
+  if(replaceOld) S.leads.forEach(function(l){ l.dm = {}; l.dmSrc = {}; });
+  var matched = 0;
+  R.res.forEach(function(m, ri){
+    if(!m) return;
+    matched++;
+    var l = S.leads[m.li], x = R.xs[ri];
+    Object.keys(x.msgs).forEach(function(k){ l.dm[k] = x.msgs[k]; l.dmSrc[k] = file + " › " + x.msgCols[k]; });
+    // fill gaps in contact info from the messages file
+    x.emails.forEach(function(e){ pushU(l.emails, e); });
+    if(x.line) l.line = x.line;
+    if(!l.ig && x.ig) l.ig = x.ig;
+    if(!l.igThread && x.igThread) l.igThread = x.igThread;
+    if(!l.li && x.li) l.li = x.li;
+    if(!l.phones.length && x.phones.length) l.phones = x.phones.slice();
+  });
+  var unmatched = [];
+  R.res.forEach(function(m, ri){ if(!m) unmatched.push(ri); });
+  S.msgFile = {name:file, at:Date.now(), headers:table.headers, rows:table.rows, roles:roles, manual:manual, matched:matched, total:table.rows.length, unmatched:unmatched.length, applied:true};
+  save();
+  return {matched:matched, total:table.rows.length};
+}
+
+/* =========================================================================
+   Sequencing: rounds, follow-ups, queue
+   ========================================================================= */
+function rounds(){ return Math.min(4, cfg().cadence.length + 1); }
+function inWindow(l, now){ return l.step > 0 && l.lastRoundAt && (now - l.lastRoundAt) < cfg().windowH * 3600e3; }
+function roundOf(l){ var now = Date.now(); var r = inWindow(l, now) ? l.step - 1 : l.step; return Math.max(0, Math.min(r, rounds() - 1)); }
+function logTouch(l, ch){
+  var now = Date.now(), r = roundOf(l);
+  if(!SESSION[l.uid]) SESSION[l.uid] = {g: queueGroup(l)};
+  if(!inWindow(l, now)){
+    l.step = r + 1;
+    l.lastRoundAt = now;
+    var c = cfg().cadence;
+    l.nextAt = now + (c[r] != null ? c[r] : c[c.length-1]) * DAY;
+  }
+  l.touches.push({ch:ch, r:r, at:now});
+  if(l.status === "new"){ l.status = "contacted"; l.statusAt = now; }
+}
+function sentThisRound(l, ch){ var r = roundOf(l), now = Date.now(); if(!inWindow(l, now)) return false; return l.touches.some(function(t){ return t.ch === ch && t.r === r; }); }
+function tick(){
+  var now = Date.now(), changed = false;
+  S.leads.forEach(function(l){
+    if(l.status === "contacted" && l.step >= rounds() && l.nextAt && l.nextAt <= now && !inWindow(l, now)){ l.status = "noreply"; l.statusAt = now; changed = true; }
+  });
+  if(changed) save();
+}
+function isDue(l, now){
+  if(!ACTIVE[l.status]) return false;
+  if(l.step === 0) return true;
+  if(inWindow(l, now)) return false;
+  return l.step < rounds() && l.nextAt <= now;
+}
+function queueGroup(l){ return l.step > 0 ? 0 : 1; }
+function dueLabel(l, now){
+  if(!ACTIVE[l.status]) return {t:STATUS[l.status], c: POSITIVE[l.status] ? "pos" : "closed"};
+  if(l.step === 0) return {t:"Opener · ready", c:"new"};
+  if(inWindow(l, now)) return {t:"✓ " + ROUND_LABELS[l.step-1] + " sent " + ago(l.lastRoundAt), c:"sent"};
+  if(l.step >= rounds()) return {t:"Sequence finished · waiting", c:""};
+  if(l.nextAt <= now){ var od = Math.floor((now - l.nextAt) / DAY); return {t:ROUND_LABELS[l.step] + " due" + (od > 0 ? " (" + od + "d overdue)" : " today"), c:"due"}; }
+  return {t:ROUND_LABELS[l.step] + " · " + fmtDate(l.nextAt), c:""};
+}
+
+/* =========================================================================
+   Messages: templates, variables, spintax
+   ========================================================================= */
+function titleCase(s){ return s && (s === s.toLowerCase() || s === s.toUpperCase()) ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s; }
+function firstName(l){
+  if(l.first) return titleCase(l.first.split(/\s+/)[0]);
+  var c = (l.contact || "").replace(/\(.*?\)/g,"").replace(/^(dr|mr|mrs|ms|miss|prof|sir)\.?\s+/i,"").trim();
+  if(!c || /[0-9@]/.test(c)) return "";
+  return titleCase(c.split(/[\s,]+/)[0].replace(/[^A-Za-zÀ-ÿ'\-]/g,""));
+}
+function varsFor(l){
+  var s = cfg(), f = firstName(l), contact = l.contact || "", comp = l.company || contact;
+  var v = {first_name:f, firstname:f, first:f, name:contact || comp, contact_name:contact, contact:contact, full_name:contact,
+           company:comp, business:comp, business_name:comp, company_name:comp, city:l.city, location:l.city, website:l.website,
+           email:l.emails[0] || "", phone:l.phones[0] || l.wa || "", instagram:l.ig ? "@" + l.ig : "",
+           opening_line:l.line, line:l.line, icebreaker:l.line, personalized_line:l.line,
+           my_name:s.senderName, sender_name:s.senderName, sender:s.senderName, your_name:s.senderName};
+  (l.raw || []).forEach(function(p){
+    var k = String(p[0]).toLowerCase().trim().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+    if(k && !(k in v)) v[k] = clean(p[1]);
+  });
+  return v;
+}
+function fill(text, l){
+  if(!text) return {text:"", missing:[]};
+  var v = varsFor(l), missing = [];
+  // Resolve {{var}} / {{var|default}} inside-out so defaults may contain other variables.
+  var out = String(text), prev, pass = 0, seenMissing = {};
+  do{
+    prev = out;
+    out = out.replace(/\{\{\s*([a-zA-Z0-9_ .\-]+?)\s*(?:\|([^{}]*))?\}\}/g, function(m, k, def){
+      var key = k.toLowerCase().replace(/[^a-z0-9]+/g,"_");
+      if(v[key]) return v[key];
+      if(def !== undefined) return def.trim() ? def : "";
+      if(/^first/.test(key)) return "there";
+      if(!seenMissing[k]){ seenMissing[k] = 1; missing.push(k); }
+      return m;
+    });
+  }while(out !== prev && ++pass < 5);
+  out = out.replace(/(^|[^{])\{([a-zA-Z_][a-zA-Z0-9_ ]*)\}(?!\})/g, function(m, pre, k){
+    var key = k.toLowerCase().trim().replace(/[^a-z0-9]+/g,"_");
+    if(!(key in v)) return m;
+    return pre + (v[key] || (/^first/.test(key) ? "there" : ""));
+  });
+  var seed = hash(l.uid), guard = 0;
+  while(/\{[^{}]*\|[^{}]*\}/.test(out) && guard++ < 60){
+    out = out.replace(/\{([^{}]*\|[^{}]*)\}/, function(m, body){ var o = body.split("|"); seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return o[(seed >>> 8) % o.length]; });
+  }
+  return {text:out.replace(/[ \t]+\n/g,"\n").replace(/\n[ \t]+/g,"\n").replace(/^[ \t]+/,"").replace(/ {2,}/g," ").replace(/\n{3,}/g,"\n\n"), missing:missing};
+}
+function leftoverVars(t){ return (t.match(/\{\{[^}]*\}\}/g) || []); }
+function msgFor(l, ch, r){
+  if(ch === "call") return {text:"", src:"", kind:"", missing:[]};
+  var ok = ch + ":" + r;
+  if(l.over[ok] != null) return {text:l.over[ok], src:"Edited by you", kind:"edit", missing:leftoverVars(l.over[ok])};
+  var chain = CHAIN[ch], i, k, f;
+  for(i=0; i<chain.length; i++){ k = chain[i] + ":" + r; if(l.dm[k]){ f = fill(l.dm[k], l); f.src = l.dmSrc[k] || "Messages file"; f.kind = "imp"; return f; } }
+  for(i=0; i<chain.length; i++){ k = chain[i] + ":" + r; if(l.msgs[k]){ f = fill(l.msgs[k], l); f.src = l.msgSrc[k] || "Leads file"; f.kind = "imp"; return f; } }
+  var fam = FAMILY[ch];
+  f = fill((cfg().tpl[fam] || [])[r] || "", l);
+  f.src = "Template · " + FAMILY_LABEL[fam] + " · " + ROUND_LABELS[r]; f.kind = "tpl";
+  return f;
+}
+function subjectFor(l, r){
+  var k = "subject:" + r;
+  if(l.over[k] != null) return {text:l.over[k], kind:"edit"};
+  var srcs = [l.dm, l.msgs];
+  for(var i=0; i<srcs.length; i++){
+    if(srcs[i][k]) return {text:fill(srcs[i][k], l).text, kind:"imp"};
+    if(r > 0 && srcs[i]["subject:0"]) return {text:"Re: " + fill(srcs[i]["subject:0"], l).text, kind:"imp"};
+  }
+  var t = fill(cfg().tpl.subject, l).text;
+  return {text: r > 0 ? "Re: " + t : t, kind:"tpl"};
+}
+function hasImported(l){ return Object.keys(l.dm).length > 0 || Object.keys(l.msgs).length > 0; }
+
+/* =========================================================================
+   Channels
+   ========================================================================= */
+function e164(raw){
+  var v = String(raw || "").trim(); if(!v) return "";
+  var plus = v.charAt(0) === "+", d = v.replace(/\D/g,"");
+  if(!d) return "";
+  if(plus) return "+" + d;
+  if(d.indexOf("00") === 0) return "+" + d.slice(2);
+  var cc = String(cfg().cc || "").replace(/\D/g,"");
+  d = d.replace(/^0+/,"");
+  if(cc && d.length <= 10) return "+" + cc + d;
+  return "+" + d;
+}
+function waNumber(l){ if(l.wa) return l.wa; if(l.hasWa === true || (l.hasWa == null && cfg().waAllPhones)) return l.phones[0] || ""; return ""; }
+function smsNumber(l){ return l.phones[0] || l.wa || ""; }
+function hasCh(l, ch){
+  switch(ch){
+    case "email": return l.emails.length > 0;
+    case "whatsapp": return !!waNumber(l);
+    case "sms": case "call": return !!smsNumber(l);
+    case "instagram": return !!(l.ig || l.igThread || l.igUrl);
+    case "linkedin": return !!l.li;
+  }
+  return false;
+}
+function availCh(l){ return CH_ORDER.filter(function(c){ return hasCh(l, c); }); }
+function target(l, ch, text, subject){
+  var s = cfg(), n;
+  switch(ch){
+    case "email":
+      var to = l.emails[0];
+      if(s.email === "gmail") return {web:true, url:"https://mail.google.com/mail/" + (s.gmailUser ? "u/" + enc(s.gmailUser) + "/" : "") + "?view=cm&fs=1&to=" + enc(to) + "&su=" + enc(subject) + "&body=" + enc(text)};
+      if(s.email === "outlook") return {web:true, url:"https://outlook.office.com/mail/deeplink/compose?to=" + enc(to) + "&subject=" + enc(subject) + "&body=" + enc(text)};
+      return {web:false, url:"mailto:" + to + "?subject=" + enc(subject) + "&body=" + enc(text)};
+    case "whatsapp":
+      n = e164(waNumber(l)).slice(1);
+      return {web:true, url:(s.wa === "web" ? "https://web.whatsapp.com/send?phone=" + n + "&text=" : "https://wa.me/" + n + "?text=") + enc(text)};
+    case "sms":
+      n = e164(smsNumber(l));
+      if(s.sms === "textjuice") return {web:true, url:"https://textjuice.com/en-us/?to=" + enc(n) + "&msg=" + enc(text) + "#sms-composer"};
+      var apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+      return {web:false, url:"sms:" + n + (apple ? "&" : "?") + "body=" + enc(text)};
+    case "instagram":
+      if(l.igThread) return {web:true, url:"https://www.instagram.com/direct/t/" + enc(l.igThread) + "/"};
+      if(l.ig) return {web:true, url:"https://ig.me/m/" + enc(l.ig)};
+      return {web:true, url:l.igUrl};
+    case "linkedin": return {web:true, url:l.li};
+    case "call": return {web:false, url:"tel:" + e164(smsNumber(l))};
+  }
+  return null;
+}
+function snapshot(l){ return JSON.stringify(l); }
+function restore(l, snap){ var o = JSON.parse(snap); Object.keys(l).forEach(function(k){ if(!(k in o)) delete l[k]; }); Object.assign(l, o); }
+
+function sendVia(l, ch){
+  if(!hasCh(l, ch)){ toast("No " + CH[ch].label + " contact for this lead."); return; }
+  var r = roundOf(l), m = msgFor(l, ch, r), subj = ch === "email" ? subjectFor(l, r).text : "";
+  var t = target(l, ch, m.text, subj);
+  if(!t || !t.url){ toast("Couldn't build a link for " + CH[ch].label + "."); return; }
+  var copied = m.text ? copyText(m.text) : false;
+  if(t.web) window.open(t.url, "_blank", "noopener");
+  else window.location.href = t.url;
+  var snap = snapshot(l);
+  logTouch(l, ch);
+  save(); refresh();
+  var warn = "";
+  if(ch === "sms" && cfg().sms === "textjuice" && m.text.length > cfg().smsLimit) warn = " ⚠ " + m.text.length + " chars — over the " + cfg().smsLimit + " limit";
+  if(m.missing && m.missing.length) warn += " ⚠ unfilled: " + m.missing.join(", ");
+  toast(CH[ch].label + " opened" + (copied ? " · message copied" : "") + " · logged as " + ROUND_LABELS[r] + warn, function(){ restore(l, snap); save(); refresh(); });
+}
+function setStatus(l, st, quiet){
+  var snap = snapshot(l);
+  l.status = st; l.statusAt = Date.now();
+  if(st === "new"){ l.step = 0; l.lastRoundAt = 0; l.nextAt = 0; }
+  save(); refresh();
+  if(!quiet) toast((l.company || l.contact || "Lead") + " → " + STATUS[st], function(){ restore(l, snap); save(); refresh(); });
+}
+
+/* =========================================================================
+   Views
+   ========================================================================= */
+function displayName(l){ return l.company || l.contact || l.emails[0] || l.phones[0] || (l.ig ? "@" + l.ig : "") || "Unnamed lead"; }
+function matchesSearch(l, q){
+  if(!q) return true;
+  var hay = [l.company, l.contact, l.emails.join(" "), l.phones.join(" "), l.wa, l.ig, l.city, l.website, l.notes, STATUS[l.status]]
+    .concat((l.raw || []).map(function(p){ return p[1]; })).join(" ").toLowerCase();
+  return q.toLowerCase().split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
+}
+function matchesFilter(l, f){
+  switch(f){
+    case "imported": return hasImported(l);
+    case "noimport": return !hasImported(l);
+    case "email": return hasCh(l, "email");
+    case "phone": return hasCh(l, "sms");
+    case "whatsapp": return hasCh(l, "whatsapp");
+    case "instagram": return hasCh(l, "instagram");
+    case "linkedin": return hasCh(l, "linkedin");
+  }
+  return true;
+}
+function inView(l, view, now){
+  switch(view){
+    case "queue": return isDue(l, now) || (!!SESSION[l.uid] && ACTIVE[l.status] && inWindow(l, now));
+    case "scheduled": return ACTIVE[l.status] && l.step > 0 && !isDue(l, now);
+    case "replied": return !!POSITIVE[l.status];
+    case "closed": return !!CLOSED[l.status];
+  }
+  return true;
+}
+function sortedView(view){
+  var now = Date.now();
+  var list = S.leads.filter(function(l){ return inView(l, view, now); });
+  if(view === "queue") list.sort(function(a, b){
+    var ga = SESSION[a.uid] ? SESSION[a.uid].g : queueGroup(a), gb = SESSION[b.uid] ? SESSION[b.uid].g : queueGroup(b);
+    return ga - gb || a.row - b.row;
+  });
+  else if(view === "scheduled") list.sort(function(a, b){ return a.nextAt - b.nextAt; });
+  else if(view === "replied" || view === "closed") list.sort(function(a, b){ return b.statusAt - a.statusAt; });
+  else list.sort(function(a, b){ return a.row - b.row; });
+  return list;
+}
+function visibleList(){ return sortedView(S.view).filter(function(l){ return matchesSearch(l, S.search) && matchesFilter(l, S.filter); }); }
+
+function renderBanner(){
+  var el = $("#banner"), parts = [];
+  if(S.leadsFile) parts.push('<div class="row"><span>📋 <b>Leads:</b> ' + esc(S.leadsFile.name) + ' — ' + esc(S.leadsFile.note || (S.leadsFile.count + " leads")) + ' <span class="muted">(' + new Date(S.leadsFile.at).toLocaleString() + ')</span></span></div>');
+  if(S.msgFile){
+    if(S.msgFile.applied){
+      var ok = S.msgFile.matched === S.msgFile.total;
+      var withMsg = S.leads.filter(function(l){ return Object.keys(l.dm).length; }).length;
+      parts.push('<div class="row"><span>💬 <b>Messages:</b> ' + esc(S.msgFile.name) + ' — <b class="' + (ok ? "okc" : "warnc") + '">' + S.msgFile.matched + ' of ' + S.msgFile.total + ' rows matched</b>' +
+        ' · ' + withMsg + ' of ' + S.leads.length + ' leads have imported messages</span>' +
+        (S.msgFile.rows ? '<button class="small" data-act="reviewsync">' + (ok ? "Review matches" : "Fix " + (S.msgFile.total - S.msgFile.matched) + " unmatched") + '</button>' : "") + '</div>');
+    } else {
+      parts.push('<div class="row"><span>💬 <b>Messages:</b> ' + esc(S.msgFile.name) + ' — waiting for a leads file. It will sync automatically when you import leads.</span></div>');
+    }
+  }
+  if(S.leads.length && !cfg().senderName) parts.push('<div class="row"><span class="warnc">⚠ Your name isn\'t set, so {{my_name}} stays blank in messages.</span><button class="small" data-act="settings">Set it</button></div>');
+  el.innerHTML = parts.join("");
+  el.style.display = parts.length ? "block" : "none";
+}
+function renderStats(){
+  var now = Date.now(), sod = startOfDay(now), s = cfg();
+  var due = 0, today = 0, contacted = 0, replied = 0, sched = 0;
+  S.leads.forEach(function(l){
+    if(isDue(l, now)) due++;
+    if(l.touches.some(function(t){ return t.at >= sod; })) today++;
+    if(l.step > 0 || !ACTIVE[l.status]) contacted++;
+    if(POSITIVE[l.status] || l.status === "notinterested") replied++;
+    if(ACTIVE[l.status] && l.step > 0 && !isDue(l, now)) sched++;
+  });
+  var pct = Math.min(100, Math.round(today / Math.max(1, s.goal) * 100));
+  $("#stats").innerHTML =
+    stat(due, "Due now in queue") +
+    stat(today + ' <span class="muted" style="font-size:13px">/ ' + s.goal + '</span>', "Contacted today", '<div class="bar"><i style="width:' + pct + '%"></i></div>') +
+    stat(sched, "Follow-ups scheduled") +
+    stat(replied + ' <span class="muted" style="font-size:13px">' + (contacted ? Math.round(replied/contacted*100) + "%" : "") + '</span>', "Replies (reply rate)") +
+    stat(S.leads.length, "Total leads");
+  function stat(n, l, extra){ return '<div class="stat"><div class="n">' + n + '</div><div class="l">' + l + '</div>' + (extra || "") + '</div>'; }
+}
+function renderTabs(){
+  var now = Date.now();
+  var defs = [["queue","Queue"],["all","All"],["scheduled","Follow-ups"],["replied","Replied"],["closed","Closed"]];
+  $("#tabs").innerHTML = defs.map(function(d){
+    var c = S.leads.filter(function(l){ return inView(l, d[0], now); }).length;
+    return '<button class="tab' + (S.view === d[0] ? " on" : "") + '" data-act="view" data-view="' + d[0] + '">' + d[1] + '<span class="c">' + c + '</span></button>';
+  }).join("");
+}
+function statusSelect(l){
+  return '<select data-act="status" title="Status">' + Object.keys(STATUS).map(function(k){ return '<option value="' + k + '"' + (l.status === k ? " selected" : "") + '>' + STATUS[k] + '</option>'; }).join("") + '</select>';
+}
+function metaHTML(l){
+  var m = [];
+  if(l.contact && l.company) m.push("👤 " + esc(l.contact));
+  if(l.emails[0]) m.push("✉ " + esc(l.emails[0]));
+  if(l.phones[0]) m.push("📞 " + esc(l.phones[0]));
+  if(waNumber(l)) m.push("🟢 " + esc(waNumber(l) === l.phones[0] ? "WhatsApp" : waNumber(l)));
+  if(l.ig) m.push("📸 @" + esc(l.ig));
+  if(l.li) m.push("💼 LinkedIn");
+  if(l.city) m.push("📍 " + esc(l.city));
+  if(l.website){ var u = /^https?:/i.test(l.website) ? l.website : "https://" + l.website; m.push('🌐 <a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(l.website.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,"")) + '</a>'); }
+  return m.map(function(x){ return "<span>" + x + "</span>"; }).join("");
+}
+function cardHTML(l, now){
+  var r = roundOf(l), av = availCh(l), due = dueLabel(l, now);
+  var cls = "card" + (SESSION[l.uid] && inWindow(l, now) ? " sent" : "") + (CLOSED[l.status] ? " closed" : "");
+  var h = '<div class="' + cls + '" data-uid="' + esc(l.uid) + '"><div class="ctop"><div style="min-width:0">' +
+    '<div class="cname" data-act="focus">' + esc(displayName(l)) + '</div><div class="meta">' + metaHTML(l) + '</div></div>' +
+    '<div class="cside">' + statusSelect(l) + '<span class="due ' + due.c + '">' + esc(due.t) + '</span></div></div>';
+  if(!S.compact){
+    var fams = [];
+    if(hasCh(l, "email")) fams.push("email");
+    if(hasCh(l, "sms") || hasCh(l, "whatsapp")) fams.push(hasCh(l, "sms") ? "sms" : "whatsapp");
+    if(hasCh(l, "instagram") || hasCh(l, "linkedin")) fams.push(hasCh(l, "instagram") ? "instagram" : "linkedin");
+    fams.forEach(function(ch){
+      var m = msgFor(l, ch, r);
+      var tag = m.kind === "imp" ? '<span class="tag imp" title="' + esc(m.src) + '">imported</span>' : m.kind === "edit" ? '<span class="tag edit">edited</span>' : '<span class="tag tpl" title="' + esc(m.src) + '">template</span>';
+      h += '<div class="pv"><div class="pvh"><b>' + FAMILY_LABEL[FAMILY[ch]] + ' · ' + ROUND_LABELS[r] + '</b>' + tag + (m.missing.length ? '<span class="warnc">⚠ missing ' + esc(m.missing.join(", ")) + '</span>' : "") + '</div><div class="pvt">' + esc(m.text || "—") + '</div></div>';
+    });
+  }
+  h += '<div class="chrow">';
+  if(!av.length) h += '<span class="dangerc" style="font-size:12px">No contact info found for this lead</span>';
+  av.forEach(function(c){ var sent = sentThisRound(l, c); h += '<button class="chbtn' + (sent ? " sent" : "") + '" data-act="send" data-ch="' + c + '">' + CH[c].icon + " " + CH[c].label + (sent ? " ✓" : "") + '</button>'; });
+  h += '<button class="ghost" data-act="focus">Open ▸</button></div></div>';
+  return h;
+}
+function renderCards(){
+  var list = visibleList(), now = Date.now(), el = $("#cards");
+  if(!list.length){
+    var msg = S.view === "queue" ? "🎉 Queue is clear — nothing due right now. Check the Follow-ups tab for what's next." : "No leads match this view.";
+    el.innerHTML = '<div class="muted" style="text-align:center;padding:30px">' + msg + '</div>';
+    $("#more").innerHTML = ""; return;
+  }
+  el.innerHTML = list.slice(0, S.shown).map(function(l){ return cardHTML(l, now); }).join("");
+  $("#more").innerHTML = list.length > S.shown ? '<button data-act="more">Show more (' + (list.length - S.shown) + ' left)</button>' : "";
+}
+function refresh(){
+  tick();
+  var has = S.leads.length > 0;
+  $("#empty").hidden = has; $("#app").hidden = !has;
+  $("#subtitle").textContent = has ? S.leads.length + " leads" + (S.leadsFile ? " · " + S.leadsFile.name : "") : "Import leads, sync your messages, launch every channel in one click.";
+  renderBanner();
+  if(has){ renderStats(); renderTabs(); renderCards(); }
+  if(F) renderFocus();
+}
+
+/* =========================================================================
+   Focus / launcher mode
+   ========================================================================= */
+function byUid(uid){ for(var i=0;i<S.leads.length;i++) if(S.leads[i].uid === uid) return S.leads[i]; return null; }
+function openFocus(list, i){
+  if(!list.length){ toast("Nothing to launch in this view."); return; }
+  F = {list:list.map(function(l){ return l.uid; }), i:i || 0, ch:null};
+  $("#focus").hidden = false; document.body.style.overflow = "hidden";
+  renderFocus();
+}
+function closeFocus(){ F = null; $("#focus").hidden = true; document.body.style.overflow = ""; refresh(); }
+function focusMove(d){
+  if(!F) return;
+  var j = F.i + d;
+  if(j < 0){ toast("This is the first lead."); return; }
+  if(j >= F.list.length){ toast("🎉 End of the list — " + F.list.length + " leads done."); closeFocus(); return; }
+  F.i = j; F.ch = null; renderFocus();
+  window.scrollTo(0, 0); $("#focus").scrollTop = 0;
+}
+function renderFocus(){
+  var l = byUid(F.list[F.i]);
+  if(!l){ closeFocus(); return; }
+  var av = availCh(l), r = roundOf(l), now = Date.now();
+  if(!F.ch || av.indexOf(F.ch) === -1){ F.ch = av.filter(function(c){ return !sentThisRound(l, c) && c !== "call"; })[0] || av[0] || null; }
+  var ch = F.ch, due = dueLabel(l, now);
+  $("#fxPos").textContent = (F.i + 1) + " / " + F.list.length;
+  var h = '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start" data-uid="' + esc(l.uid) + '">' +
+    '<div style="min-width:0"><div class="fx-name">' + esc(displayName(l)) + '</div><div class="meta">' + metaHTML(l) + '</div></div>' +
+    '<div class="cside">' + statusSelect(l) + '<span class="due ' + due.c + '">' + esc(due.t) + '</span></div></div>';
+  h += '<div class="fx-ch">';
+  if(!av.length) h += '<span class="dangerc">No contact info for this lead — press → to skip.</span>';
+  av.forEach(function(c){ var s = sentThisRound(l, c); h += '<button data-act="fxch" data-ch="' + c + '" class="' + (c === ch ? "on" : "") + (s ? " chbtn sent" : "") + '">' + CH[c].icon + " " + CH[c].label + (s ? " ✓" : "") + '<span class="kbd">' + CH[c].key + '</span></button>'; });
+  h += '</div>';
+  if(ch){
+    var m = msgFor(l, ch, r);
+    h += '<div class="fx-msg" data-uid="' + esc(l.uid) + '">';
+    if(ch === "email") h += '<input type="text" id="fxSubject" style="width:100%;margin-bottom:6px" placeholder="Subject" value="' + esc(subjectFor(l, r).text) + '">';
+    if(ch === "call") h += '<div class="note">Call ' + esc(e164(smsNumber(l))) + '. Use the notes box below for what was said.</div>';
+    else h += '<textarea id="fxText" spellcheck="true">' + esc(m.text) + '</textarea>';
+    h += '<div class="fx-info" id="fxInfo"></div></div>';
+    h += '<div class="fx-actions"><button class="primary" data-act="fxsend">' + CH[ch].icon + ' ' + (ch === "call" ? "Call" : "Open " + CH[ch].label + (ch === "instagram" || ch === "linkedin" ? " & copy" : "")) + '<span class="kbd" style="color:inherit">Enter</span></button>' +
+      (ch !== "call" ? '<button data-act="fxcopy">Copy message<span class="kbd">C</span></button>' : "") +
+      '<button data-act="fxnext">Next lead<span class="kbd">→</span></button></div>';
+  }
+  h += '<div class="muted" style="font-size:12px">Outcome</div><div class="fx-out">' +
+    [["replied","Replied","R"],["interested","Interested","I"],["booked","Meeting booked","B"],["notinterested","Not interested","X"],["bounced","Bad contact","D"],["skip","Skip","K"]]
+      .map(function(o){ return '<button data-act="fxstatus" data-st="' + o[0] + '"' + (l.status === o[0] ? ' class="chbtn sent"' : "") + '>' + o[1] + '<span class="kbd">' + o[2] + '</span></button>'; }).join("") + '</div>';
+  h += '<label class="field"><span>Notes</span><textarea id="fxNotes" rows="3" placeholder="Anything worth remembering…">' + esc(l.notes) + '</textarea></label>';
+  if(l.touches.length) h += '<details style="margin-top:12px"><summary class="muted">History (' + l.touches.length + ')</summary><div class="rawgrid">' +
+    l.touches.slice().reverse().map(function(t){ return '<span class="k">' + new Date(t.at).toLocaleString() + '</span><span>' + CH[t.ch].label + ' · ' + ROUND_LABELS[t.r] + '</span>'; }).join("") + '</div></details>';
+  if(l.raw.length) h += '<details style="margin-top:8px"><summary class="muted">All info from the leads file</summary><div class="rawgrid">' +
+    l.raw.map(function(p){ return '<span class="k">' + esc(p[0]) + '</span><span>' + esc(p[1] || "—") + '</span>'; }).join("") + '</div></details>';
+  h += '<p class="muted" style="font-size:12px;margin-top:16px">Keys: 1–6 pick channel · Enter open &amp; copy · C copy · ←/→ previous/next · R I B X D K set outcome · Esc close. Sending on more channels within ' + cfg().windowH + 'h counts as the same round.</p>';
+  $("#fxBody").innerHTML = h;
+  updateFxInfo(l);
+}
+function updateFxInfo(l){
+  var el = $("#fxInfo"); if(!el || !F || !F.ch || F.ch === "call") { if(el) el.innerHTML = ""; return; }
+  var r = roundOf(l), m = msgFor(l, F.ch, r), t = m.text || "", parts = [];
+  var tag = m.kind === "imp" ? '<span class="tag imp">imported</span>' : m.kind === "edit" ? '<span class="tag edit">edited</span>' : '<span class="tag tpl">template</span>';
+  parts.push(tag + ' <span>' + esc(m.src) + '</span>');
+  parts.push('<span>' + ROUND_LABELS[r] + '</span>');
+  if(F.ch === "sms" || F.ch === "whatsapp"){
+    var uni = /[^\x00-\x7F£¥èéùìòÇØøÅå€]/.test(t), seg = t.length <= (uni ? 70 : 160) ? 1 : Math.ceil(t.length / (uni ? 67 : 153));
+    var over = F.ch === "sms" && cfg().sms === "textjuice" && t.length > cfg().smsLimit;
+    parts.push('<span class="' + (over ? "dangerc" : "") + '">' + t.length + (F.ch === "sms" && cfg().sms === "textjuice" ? " / " + cfg().smsLimit : "") + ' chars' + (F.ch === "sms" ? " · " + seg + " segment" + (seg > 1 ? "s" : "") : "") + '</span>');
+  } else parts.push('<span>' + t.length + ' chars</span>');
+  if(m.missing.length) parts.push('<span class="warnc">⚠ fill in: ' + esc(m.missing.join(", ")) + '</span>');
+  if(m.kind === "edit") parts.push('<button class="small" data-act="fxrevert">Revert edit</button>');
+  if(F.ch === "instagram" || F.ch === "linkedin") parts.push('<span>Paste with Ctrl/⌘+V in the chat that opens</span>');
+  el.innerHTML = parts.join(" · ");
+}
+
+/* =========================================================================
+   Mapping / sync dialog
+   ========================================================================= */
+var MD = null;
+function roleOptions(sel){
+  var h = '<optgroup label="Lead info">' + ID_ROLES.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === sel ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</optgroup>';
+  h += '<optgroup label="Message text">';
+  MSG_CH.forEach(function(c){ for(var r=0;r<4;r++){ var v = "msg:" + c[0] + ":" + r; h += '<option value="' + v + '"' + (v === sel ? " selected" : "") + '>✉ ' + c[1] + ' — ' + ROUND_LABELS[r] + '</option>'; } });
+  return h + '</optgroup>';
+}
+function roleLabel(role){
+  if(role.indexOf("msg:") === 0){ var p = role.split(":"); var c = MSG_CH.filter(function(x){ return x[0] === p[1]; })[0]; return (c ? c[1] : p[1]) + " — " + ROUND_LABELS[+p[2]]; }
+  var o = ID_ROLES.filter(function(x){ return x[0] === role; })[0]; return o ? o[1] : role;
+}
+function openMap(kind, table, file, roles, manual){
+  MD = {kind:kind, table:table, file:file, roles:roles ? roles.slice() : detectRoles(table), manual:Object.assign({}, manual || {}), replaceOld:true, mode:S.leads.length ? "replace" : "fresh"};
+  renderMapCols(); renderMapPreview();
+  var dlg = $("#mapDlg"); if(!dlg.open) dlg.showModal();
+}
+function renderMapCols(){
+  $("#mapCols").innerHTML = MD.table.headers.map(function(h, i){
+    var sample = ""; for(var r=0; r<MD.table.rows.length; r++){ if(MD.table.rows[r][i]){ sample = MD.table.rows[r][i]; break; } }
+    return '<tr><td><b>' + esc(h) + '</b></td><td class="sample" title="' + esc(sample) + '">' + esc(sample.slice(0, 90)) + '</td><td><select data-col="' + i + '">' + roleOptions(MD.roles[i]) + '</select></td></tr>';
+  }).join("");
+}
+function leadLabel(l){ var id = l.emails[0] || l.phones[0] || l.wa || (l.ig ? "@" + l.ig : ""); return displayName(l) + (l.contact && l.company ? " (" + l.contact + ")" : "") + (id ? " · " + id : ""); }
+function rowLabel(x){ return [x.company || x.contact, x.contact && x.company ? x.contact : "", x.emails[0], x.phones[0] || x.wa, x.ig ? "@" + x.ig : "", x.website].filter(Boolean).join(" · ") || "(no identifying info in this row)"; }
+function renderMapPreview(){
+  var el = $("#mapPreview"), foot = $("#mapFoot"), t = MD.table, roles = MD.roles;
+  var msgCols = roles.filter(function(r){ return r.indexOf("msg:") === 0; });
+  var idCols = roles.filter(function(r){ return /^(company|contact|first|email|phone|whatsapp|instagram|igthread|linkedin|website)$/.test(r); });
+  var detected = roles.map(function(r, i){ return r === "extra" || r === "ignore" ? null : '<span class="pill"><b>' + esc(t.headers[i]) + '</b> → ' + esc(roleLabel(r)) + '</span>'; }).filter(Boolean).join("");
+  var h = "";
+  if(MD.kind === "leads"){
+    $("#mapTitle").textContent = "Import leads — " + MD.file;
+    var xs = t.rows.map(function(r){ return extract(t.headers, r, roles); });
+    var cnt = function(f){ return xs.filter(f).length; };
+    h += '<div class="pills"><span class="pill"><b>' + t.rows.length + '</b> rows</span>' +
+      '<span class="pill">✉ ' + cnt(function(x){ return x.emails.length; }) + ' with email</span>' +
+      '<span class="pill">📞 ' + cnt(function(x){ return x.phones.length || x.wa; }) + ' with phone</span>' +
+      '<span class="pill">🟢 ' + cnt(function(x){ return x.wa || x.hasWa; }) + ' WhatsApp</span>' +
+      '<span class="pill">📸 ' + cnt(function(x){ return x.ig || x.igThread; }) + ' Instagram</span>' +
+      (msgCols.length ? '<span class="pill okc">💬 ' + msgCols.length + ' message column' + (msgCols.length > 1 ? "s" : "") + ' found — they will be used as this lead\'s messages</span>' : "") + '</div>';
+    if(!idCols.length) h += '<div class="note bad">No name, email, phone or Instagram column detected. Set at least one column below.</div>';
+    if(cnt(function(x){ return !x.emails.length && !x.phones.length && !x.wa && !x.ig && !x.igThread && !x.li; })) h += '<div class="note warn">' + cnt(function(x){ return !x.emails.length && !x.phones.length && !x.wa && !x.ig && !x.igThread && !x.li; }) + ' rows have no email, phone or Instagram — they can be imported but not contacted.</div>';
+    if(S.leads.length){
+      h += '<div class="note radios"><b>You already have ' + S.leads.length + ' leads loaded.</b>' +
+        '<label><input type="radio" name="lmode" value="replace"' + (MD.mode === "replace" ? " checked" : "") + '> Replace the list — <b>keep progress</b> (status, follow-ups, edits) for leads that appear in both files</label>' +
+        '<label><input type="radio" name="lmode" value="add"' + (MD.mode === "add" ? " checked" : "") + '> Add to the current list — skip duplicates</label>' +
+        '<label><input type="radio" name="lmode" value="fresh"' + (MD.mode === "fresh" ? " checked" : "") + '> Start fresh — clear all progress</label></div>';
+    }
+    if(S.msgFile && S.msgFile.rows) h += '<div class="note">Messages from <b>' + esc(S.msgFile.name) + '</b> will be re-synced onto these leads automatically.</div>';
+    h += '<div class="pills">' + detected + '</div>';
+    el.innerHTML = h;
+    foot.innerHTML = '<button data-act="closedlg">Cancel</button><button class="primary" data-act="mapok"' + (idCols.length ? "" : " disabled") + '>Import ' + t.rows.length + ' leads</button>';
+    return;
+  }
+  // ---- messages sync ----
+  $("#mapTitle").textContent = "Sync messages — " + MD.file;
+  if(!msgCols.length) h += '<div class="note bad">No message columns detected. In the table below, set your message columns to "✉ …" (e.g. ✉ Instagram DM — Opener).</div>';
+  else h += '<div class="pills">' + msgCols.map(function(r){ return '<span class="pill okc">' + esc(roleLabel(r)) + '</span>'; }).join("") + '</div>';
+  if(!S.leads.length){
+    h += '<div class="note warn"><b>No leads loaded yet.</b> Import your leads file next — this messages file will be matched and applied automatically. ' +
+      (idCols.length ? 'Or, if this file already has the contact details, use it as your leads file.' : "") + '</div>';
+    el.innerHTML = h;
+    foot.innerHTML = '<button data-act="closedlg">Cancel</button>' + (idCols.length ? '<button data-act="mapasleads">Use this file as leads</button>' : "") + '<button class="primary" data-act="mapkeep">Keep &amp; import leads next</button>';
+    return;
+  }
+  if(!idCols.length) h += '<div class="note bad">No column to match on (name, email, phone, Instagram, website). Set one below, or use "Match by row order".</div>';
+  var R = computeSync(t, roles, MD.manual); MD.R = R;
+  var matched = 0, via = {}, unmatchedIdx = [], noMsg = 0;
+  R.res.forEach(function(m, i){ if(m){ matched++; via[m.via] = (via[m.via] || 0) + 1; } else unmatchedIdx.push(i); if(!Object.keys(R.xs[i].msgs).length) noMsg++; });
+  var leadsCovered = {}; R.res.forEach(function(m){ if(m) leadsCovered[m.li] = 1; });
+  var ok = matched === t.rows.length;
+  h += '<div class="note ' + (ok ? "" : "warn") + '"><b class="' + (ok ? "okc" : "warnc") + '" style="font-size:15px">' + matched + ' of ' + t.rows.length + ' message rows matched to a lead</b>' +
+    '<div class="pills">' + Object.keys(via).map(function(k){ return '<span class="pill">' + via[k] + ' by ' + VIA_LABEL[k] + '</span>'; }).join("") +
+    '<span class="pill">' + Object.keys(leadsCovered).length + ' of ' + S.leads.length + ' leads will get these messages</span>' +
+    (noMsg ? '<span class="pill warnc">' + noMsg + ' rows have empty message cells</span>' : "") + '</div></div>';
+  var taken = {}; R.res.forEach(function(m){ if(m) taken[m.li] = 1; });
+  var allOpts = S.leads.map(function(l, li){ return {uid:l.uid, label:(taken[li] ? "✓ " : "") + leadLabel(l)}; }).sort(function(a, b){ return a.label.localeCompare(b.label); })
+    .map(function(o){ return '<option value="' + esc(o.uid) + '">' + esc(o.label.slice(0, 90)) + '</option>'; }).join("");
+  function rowSelect(ri){
+    var sug = R.cands[ri].map(function(c){ var l = S.leads[c.li]; return '<option value="' + esc(l.uid) + '">★ ' + esc(leadLabel(l).slice(0, 80)) + ' (' + VIA_LABEL[c.via] + ')</option>'; }).join("");
+    return '<select data-row="' + ri + '" style="max-width:100%;width:100%"><option value="">— auto —</option><option value="-">✕ Don\'t match this row</option>' +
+      (sug ? '<optgroup label="Suggestions">' + sug + '</optgroup>' : "") + '<optgroup label="All leads (✓ = already has a match)">' + allOpts + '</optgroup></select>';
+  }
+  function firstMsg(x){ var k = Object.keys(x.msgs)[0]; return k ? x.msgs[k] : ""; }
+  if(unmatchedIdx.length){
+    h += '<h4 style="margin:14px 0 6px">Unmatched rows (' + unmatchedIdx.length + ') — pick the lead for each</h4>' +
+      '<div style="margin-bottom:6px"><button class="small" data-act="maporder">Match remaining by row order</button> <span class="muted" style="font-size:12px">Use only if both files list the leads in the same order.</span></div>' +
+      '<table class="map"><thead><tr><th>#</th><th>Row in messages file</th><th>Match to lead</th></tr></thead><tbody>' +
+      unmatchedIdx.slice(0, 300).map(function(ri){ var x = R.xs[ri]; return '<tr><td>' + (ri + 2) + '</td><td><b>' + esc(rowLabel(x)) + '</b><div class="muted" style="font-size:12px;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(firstMsg(x).slice(0, 120)) + '</div></td><td style="min-width:240px">' + rowSelect(ri) + '</td></tr>'; }).join("") +
+      '</tbody></table>';
+  }
+  var matchedIdx = R.res.map(function(m, i){ return m ? i : -1; }).filter(function(i){ return i >= 0; });
+  if(matchedIdx.length){
+    h += '<details style="margin-top:12px"' + (unmatchedIdx.length ? "" : " open") + '><summary><b>Review matched rows (' + matchedIdx.length + ')</b> <span class="muted">— change any wrong match</span></summary>' +
+      '<table class="map"><thead><tr><th>#</th><th>Row in messages file</th><th>Matched lead</th><th>By</th></tr></thead><tbody>' +
+      matchedIdx.slice(0, 400).map(function(ri){ var x = R.xs[ri], m = R.res[ri]; return '<tr><td>' + (ri + 2) + '</td><td>' + esc(rowLabel(x)) + '</td><td style="min-width:240px">' + rowSelect(ri).replace('data-row=', 'data-cur="' + esc(S.leads[m.li].uid) + '" data-row=') + '</td><td class="' + (m.via === "f" ? "warnc" : "muted") + '">' + VIA_LABEL[m.via] + '</td></tr>'; }).join("") +
+      '</tbody></table></details>';
+  }
+  h += '<label style="display:block;margin-top:12px"><input type="checkbox" id="mapReplace"' + (MD.replaceOld ? " checked" : "") + '> Replace messages from earlier message files (recommended)</label>';
+  var scroll = $("#mapDlg .db").scrollTop;
+  el.innerHTML = h;
+  el.querySelectorAll("select[data-cur]").forEach(function(s){ s.value = MD.manual[s.dataset.row] || s.dataset.cur; });
+  el.querySelectorAll("select[data-row]:not([data-cur])").forEach(function(s){ s.value = MD.manual[s.dataset.row] || ""; });
+  $("#mapDlg .db").scrollTop = scroll;
+  foot.innerHTML = '<button data-act="closedlg">Cancel</button><button class="primary" data-act="mapok"' + (msgCols.length && matched ? "" : " disabled") + '>Apply messages to ' + matched + ' leads</button>';
+}
+$("#mapCols").addEventListener("change", function(e){
+  var s = e.target.closest("select[data-col]"); if(!s) return;
+  MD.roles[+s.dataset.col] = s.value; renderMapPreview();
+});
+$("#mapPreview").addEventListener("change", function(e){
+  var t = e.target;
+  if(t.name === "lmode"){ MD.mode = t.value; return; }
+  if(t.id === "mapReplace"){ MD.replaceOld = t.checked; return; }
+  if(t.dataset.row != null){
+    if(t.value === "") delete MD.manual[t.dataset.row]; else MD.manual[t.dataset.row] = t.value;
+    if(MD.manual.__order) delete MD.manual.__order[t.dataset.row];
+    renderMapPreview();
+  }
+});
+function mapOk(){
+  if(MD.kind === "leads"){
+    var mode = S.leads.length ? MD.mode : "fresh";
+    $("#mapDlg").close();
+    importLeads(MD.table, MD.roles, mode, MD.file);
+  } else {
+    var r = applySync(MD.table, MD.roles, MD.manual, MD.replaceOld, MD.file);
+    $("#mapDlg").close(); refresh();
+    toast(r.matched + " of " + r.total + " message rows applied from " + MD.file);
+  }
+  MD = null;
+}
+function mapByOrder(){
+  var R = MD.R, used = {};
+  R.res.forEach(function(m){ if(m) used[m.li] = 1; });
+  Object.keys(MD.manual).forEach(function(k){ var u = MD.manual[k]; S.leads.forEach(function(l, li){ if(l.uid === u) used[li] = 1; }); });
+  MD.manual.__order = MD.manual.__order || {};
+  var n = 0;
+  R.res.forEach(function(m, ri){
+    if(m || MD.manual[ri] === "-") return;
+    var l = S.leads[ri];
+    if(l && !used[ri]){ MD.manual[ri] = l.uid; MD.manual.__order[ri] = 1; used[ri] = 1; n++; }
+  });
+  renderMapPreview();
+  toast(n ? n + " rows matched by row order — check them before applying." : "No rows could be matched by order.");
+}
+
+/* =========================================================================
+   Settings dialog
+   ========================================================================= */
+var TJ_BOOKMARKLET = "javascript:(function(){var p=new URLSearchParams(location.search),t=p.get('to'),m=p.get('msg');function f(e,v){if(!e||!v)return;var pr=e.tagName=='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(pr,'value').set.call(e,v);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}f(document.querySelector('input[type=tel],input[name*=phone i],input[name*=recipient i],input[name*=to i]'),t);f(document.querySelector('textarea'),m);})();";
+function openSettings(){
+  var s = cfg();
+  function sel(id, val, opts){ return '<select id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === val ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</select>'; }
+  function tplBlock(fam, title){
+    return '<details' + (fam === "email" ? " open" : "") + ' style="margin:10px 0"><summary><b>' + title + '</b></summary>' +
+      s.tpl[fam].map(function(t, i){ return '<label class="field" style="margin-top:8px"><span>' + ROUND_LABELS[i] + '</span><textarea rows="' + (fam === "email" ? 6 : 3) + '" data-tpl="' + fam + '" data-i="' + i + '">' + esc(t) + '</textarea></label>'; }).join("") + '</details>';
+  }
+  $("#setBody").innerHTML =
+    '<div class="grid2">' +
+      '<label class="field"><span>Your name — used for {{my_name}}</span><input type="text" id="sName" value="' + esc(s.senderName) + '"></label>' +
+      '<label class="field"><span>Default country code for numbers without + (1 = US/CA, 44 = UK, 91 = India)</span><input type="text" id="sCc" value="' + esc(s.cc) + '"></label>' +
+      '<label class="field"><span>Follow-up schedule — days to wait after each round (max 3 follow-ups)</span><input type="text" id="sCad" value="' + esc(s.cadence.join(", ")) + '"></label>' +
+      '<label class="field"><span>Daily outreach goal</span><input type="number" id="sGoal" min="1" value="' + s.goal + '"></label>' +
+      '<label class="field"><span>Email opens in</span>' + sel("sEmail", s.email, [["gmail","Gmail (web)"],["outlook","Outlook (web)"],["mailto","Default mail app"]]) + '</label>' +
+      '<label class="field"><span>Gmail account to send from (optional: email or account number 0, 1, 2…)</span><input type="text" id="sGu" value="' + esc(s.gmailUser) + '"></label>' +
+      '<label class="field"><span>WhatsApp opens in</span>' + sel("sWa", s.wa, [["app","WhatsApp app (wa.me)"],["web","WhatsApp Web"]]) + '</label>' +
+      '<label class="field"><span>SMS sends via</span>' + sel("sSms", s.sms, [["textjuice","TextJuice (web)"],["native","Phone / Mac Messages app"]]) + '</label>' +
+      '<label class="field"><span>SMS character limit warning</span><input type="number" id="sLim" min="20" value="' + s.smsLimit + '"></label>' +
+      '<label class="field"><span>Same-round window (hours) — channels sent within this time count as one round</span><input type="number" id="sWin" min="1" value="' + s.windowH + '"></label>' +
+    '</div>' +
+    '<label style="display:block;margin:10px 0"><input type="checkbox" id="sWaAll"' + (s.waAllPhones ? " checked" : "") + '> Show WhatsApp for every phone number when the leads file has no WhatsApp column</label>' +
+    '<h4 style="margin:18px 0 4px">Fallback templates</h4>' +
+    '<p class="muted" style="font-size:12.5px;margin:0 0 8px">Used only when a lead has no imported message for that channel and round. Variables: <code>{{first_name}}</code> <code>{{company}}</code> <code>{{opening_line}}</code> <code>{{city}}</code> <code>{{website}}</code> <code>{{my_name}}</code>, any column from your leads file (e.g. <code>{{industry}}</code>), defaults <code>{{city|your area}}</code>, spintax <code>{Hi|Hey|Hello}</code>. Imported messages can use the same variables.</p>' +
+    '<label class="field"><span>Email subject</span><input type="text" id="sSubj" value="' + esc(s.tpl.subject) + '"></label>' +
+    tplBlock("email", "Email") + tplBlock("short", "SMS / WhatsApp") + tplBlock("social", "Instagram / LinkedIn DM") +
+    '<h4 style="margin:18px 0 4px">TextJuice autofill</h4><p class="muted" style="font-size:12.5px;margin:0">Drag this link to your bookmarks bar, then click it on the TextJuice tab the launcher opens to fill the number and message: <a href="' + esc(TJ_BOOKMARKLET) + '" class="tag">⤴ TJ Autofill</a></p>' +
+    '<h4 style="margin:18px 0 4px">Sample files</h4><p style="font-size:12.5px;margin:0"><a href="#" data-act="sample" data-which="leads">Sample leads CSV</a> · <a href="#" data-act="sample" data-which="msgs">Sample messages CSV</a></p>';
+  $("#setDlg").showModal();
+}
+function saveSettings(){
+  var s = cfg();
+  s.senderName = $("#sName").value.trim();
+  s.cc = $("#sCc").value.replace(/\D/g,"");
+  var cad = $("#sCad").value.split(/[^0-9.]+/).map(Number).filter(function(n){ return n > 0; }).slice(0, 3);
+  s.cadence = cad.length ? cad : [3,4,7];
+  s.goal = Math.max(1, +$("#sGoal").value || 50);
+  s.email = $("#sEmail").value; s.gmailUser = $("#sGu").value.trim(); s.wa = $("#sWa").value; s.sms = $("#sSms").value;
+  s.smsLimit = Math.max(20, +$("#sLim").value || 142); s.windowH = Math.max(1, +$("#sWin").value || 6);
+  s.waAllPhones = $("#sWaAll").checked;
+  s.tpl.subject = $("#sSubj").value;
+  document.querySelectorAll("#setBody textarea[data-tpl]").forEach(function(t){ s.tpl[t.dataset.tpl][+t.dataset.i] = t.value; });
+  save(); $("#setDlg").close(); refresh(); toast("Settings saved");
+}
+
+/* =========================================================================
+   Export / backup / samples
+   ========================================================================= */
+function exportCsv(){
+  var cols = [];
+  S.leads.forEach(function(l){ l.raw.forEach(function(p){ if(cols.indexOf(p[0]) === -1) cols.push(p[0]); }); });
+  var extra = ["Outreach status","Round","Channels used","Last contacted","Next follow-up","Notes","Next email subject","Next email","Next SMS/WhatsApp","Next Instagram DM"];
+  var lines = [cols.concat(extra).map(csvCell).join(",")];
+  S.leads.slice().sort(function(a, b){ return a.row - b.row; }).forEach(function(l){
+    var m = {}; l.raw.forEach(function(p){ m[p[0]] = p[1]; });
+    var r = roundOf(l), last = l.touches.length ? l.touches[l.touches.length-1].at : 0;
+    var used = []; l.touches.forEach(function(t){ pushU(used, CH[t.ch].label); });
+    var row = cols.map(function(c){ return m[c] || ""; }).concat([
+      STATUS[l.status], l.step ? ROUND_LABELS[Math.min(l.step, 4) - 1] + " sent" : "Not contacted", used.join(" + "),
+      last ? new Date(last).toLocaleString() : "", ACTIVE[l.status] && l.step && l.step < rounds() ? new Date(l.nextAt).toLocaleDateString() : "", l.notes,
+      subjectFor(l, r).text, msgFor(l, "email", r).text, msgFor(l, hasCh(l, "sms") ? "sms" : "whatsapp", r).text, msgFor(l, "instagram", r).text
+    ]);
+    lines.push(row.map(csvCell).join(","));
+  });
+  download("outreach-progress-" + new Date().toISOString().slice(0, 10) + ".csv", "﻿" + lines.join("\r\n"));
+  toast("Exported " + S.leads.length + " leads");
+}
+function backup(){
+  download("outreach-backup-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify({v:7, app:"outreach-launcher", leads:S.leads, settings:S.settings, leadsFile:S.leadsFile, msgFile:S.msgFile}), "application/json");
+  toast("Backup downloaded — use Restore to load it on any browser.");
+}
+function restoreBackup(text){
+  var d = JSON.parse(text);
+  if(!d || !Array.isArray(d.leads)) throw new Error("That isn't an Outreach Launcher backup file.");
+  if(S.leads.length && !confirm("Replace your current " + S.leads.length + " leads with the " + d.leads.length + " in this backup?")) return;
+  S.leads = d.leads.map(normalizeLead); S.settings = mergeSettings(d.settings); S.leadsFile = d.leadsFile || null; S.msgFile = d.msgFile || null; SESSION = {};
+  save(); refresh(); toast("Restored " + S.leads.length + " leads");
+}
+var SAMPLES = {
+  leads: "Business Name,Contact Name,Email,Phone,Has WhatsApp,Instagram,City,Website,Industry\r\n" +
+         "Bright Smile Dental,Dr. Anna Lee,anna@brightsmiledental.com,(303) 555-0142,Yes,https://instagram.com/brightsmiledental,Denver,brightsmiledental.com,dental clinic\r\n" +
+         "Peak Fitness Studio,Marcus Reed,hello@peakfit.co,+1 720 555 0199,No,@peakfitstudio,Boulder,peakfit.co,gym\r\n" +
+         "Luna Bakery,,orders@lunabakery.com,303-555-0177,Yes,No insta,Denver,,bakery\r\n",
+  msgs:  "Business Name,Email,Email Subject,Email DM,SMS DM,Instagram DM,Follow Up 1 Email\r\n" +
+         "Bright Smile Dental,anna@brightsmiledental.com,Idea for Bright Smile,\"Hi {{first_name}},\n\nLoved the patient reviews on your site...\n\n{{my_name}}\",\"Hi Anna, quick idea to fill more chairs at Bright Smile — open to a 10 min call?\",\"Hey Anna! Your before/after posts are great 🙌 had a quick idea for you\",\"Hi Anna, bumping this in case it got buried.\"\r\n" +
+         "Peak Fitness,,,\"Hi Marcus,\n\nSaw Peak Fitness just opened a second location...\",\"Hi Marcus — quick idea to fill your new classes. Worth a chat?\",\"Hey Marcus! Congrats on the new studio 💪\",\r\n" +
+         "Luna Bakery,orders@lunabakery.com,Luna Bakery + more orders,\"Hi there,\n\nYour sourdough looks amazing...\",\"Hi! Quick idea to get Luna Bakery more online orders. Interested?\",,\r\n"
+};
+
+/* =========================================================================
+   Events
+   ========================================================================= */
+function leadFromEvent(el){ var c = el.closest("[data-uid]"); return c ? byUid(c.dataset.uid) : null; }
+
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-act]"); if(!b) return;
+  var act = b.dataset.act, l;
+  if(b.tagName === "SELECT") return;
+  if(b.tagName === "A") e.preventDefault();
+  switch(act){
+    case "pick": $("#" + b.dataset.target).click(); break;
+    case "settings": openSettings(); break;
+    case "savesettings": saveSettings(); break;
+    case "closedlg": b.closest("dialog").close(); break;
+    case "export": if(S.leads.length) exportCsv(); else toast("No leads to export yet."); break;
+    case "backup": backup(); break;
+    case "reset":
+      if(!S.leads.length && !S.msgFile){ toast("Nothing to reset."); break; }
+      if(!confirm("Clear all leads, messages and progress? Templates and settings are kept. Tip: click Backup first.")) break;
+      S.leads = []; S.leadsFile = null; S.msgFile = null; SESSION = {}; save(); refresh(); toast("Cleared");
+      break;
+    case "sample": download(b.dataset.which === "leads" ? "sample-leads.csv" : "sample-messages.csv", SAMPLES[b.dataset.which]); break;
+    case "view": S.view = b.dataset.view; S.shown = 60; save(); refresh(); break;
+    case "more": S.shown += 100; renderCards(); break;
+    case "launch": openFocus(visibleList(), 0); break;
+    case "focus": l = leadFromEvent(b); if(l){ var vl = visibleList(); var ix = vl.indexOf(l); if(ix < 0){ vl = [l]; ix = 0; } openFocus(vl, ix); } break;
+    case "send": l = leadFromEvent(b); if(l) sendVia(l, b.dataset.ch); break;
+    case "reviewsync": if(S.msgFile && S.msgFile.rows) openMap("msgs", S.msgFile, S.msgFile.name, S.msgFile.roles, S.msgFile.manual); break;
+    case "mapok": mapOk(); break;
+    case "maporder": mapByOrder(); break;
+    case "mapkeep":
+      S.msgFile = {name:MD.file, at:Date.now(), headers:MD.table.headers, rows:MD.table.rows, roles:MD.roles, manual:{}, applied:false};
+      save(); $("#mapDlg").close(); MD = null; refresh(); toast("Messages saved — now import your leads file."); $("#leadsInput").click();
+      break;
+    case "mapasleads": MD.kind = "leads"; MD.mode = "fresh"; renderMapPreview(); break;
+    case "fxclose": closeFocus(); break;
+    case "fxnext": focusMove(1); break;
+    case "fxprev": focusMove(-1); break;
+    case "fxch": F.ch = b.dataset.ch; renderFocus(); break;
+    case "fxsend": l = byUid(F.list[F.i]); if(l && F.ch) sendVia(l, F.ch); break;
+    case "fxcopy": fxCopy(); break;
+    case "fxrevert": l = byUid(F.list[F.i]); if(l){ var r = roundOf(l); delete l.over[F.ch + ":" + r]; if(F.ch === "email") delete l.over["subject:" + r]; save(); renderFocus(); } break;
+    case "fxstatus": l = byUid(F.list[F.i]); if(l){ setStatus(l, b.dataset.st); if(b.dataset.st !== "replied") focusMove(1); } break;
+  }
+});
+function fxCopy(){ var l = byUid(F.list[F.i]); if(!l || !F.ch) return; var m = msgFor(l, F.ch, roundOf(l)); if(copyText(m.text)) toast("Message copied"); }
+
+document.addEventListener("change", function(e){
+  var t = e.target;
+  if(t.dataset && t.dataset.act === "status"){ var l = leadFromEvent(t); if(l) setStatus(l, t.value); }
+});
+document.addEventListener("input", function(e){
+  var t = e.target;
+  if(t.id === "search"){ S.search = t.value; S.shown = 60; renderCards(); return; }
+  if(!F) return;
+  var l = byUid(F.list[F.i]); if(!l) return;
+  var r = roundOf(l);
+  if(t.id === "fxText"){ l.over[F.ch + ":" + r] = t.value; save(); updateFxInfo(l); }
+  else if(t.id === "fxSubject"){ l.over["subject:" + r] = t.value; save(); }
+  else if(t.id === "fxNotes"){ l.notes = t.value; save(); }
+});
+$("#filter").addEventListener("change", function(e){ S.filter = e.target.value; S.shown = 60; renderCards(); });
+$("#compact").addEventListener("change", function(e){ S.compact = e.target.checked; save(); renderCards(); });
+
+document.addEventListener("keydown", function(e){
+  if(!F || $("#mapDlg").open || $("#setDlg").open) return;
+  var typing = /^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName);
+  if(e.key === "Escape"){ if(typing){ e.target.blur(); return; } closeFocus(); return; }
+  if(typing){
+    if(e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); var lt = byUid(F.list[F.i]); if(lt && F.ch) sendVia(lt, F.ch); }
+    return;
+  }
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  var l = byUid(F.list[F.i]); if(!l) return;
+  var k = e.key.toLowerCase();
+  var byKey = {}; CH_ORDER.forEach(function(c){ byKey[CH[c].key] = c; });
+  if(byKey[k] && hasCh(l, byKey[k])){ F.ch = byKey[k]; renderFocus(); e.preventDefault(); return; }
+  var st = {r:"replied", i:"interested", b:"booked", x:"notinterested", d:"bounced", k:"skip"}[k];
+  if(st){ setStatus(l, st); if(st !== "replied") focusMove(1); e.preventDefault(); return; }
+  if(e.key === "Enter"){ if(F.ch) sendVia(l, F.ch); e.preventDefault(); }
+  else if(e.key === "ArrowRight" || k === "n"){ focusMove(1); e.preventDefault(); }
+  else if(e.key === "ArrowLeft" || k === "p"){ focusMove(-1); e.preventDefault(); }
+  else if(k === "c"){ fxCopy(); e.preventDefault(); }
+});
+
+function onFile(id, handler){
+  var input = $("#" + id);
+  input.addEventListener("change", function(){
+    var file = input.files && input.files[0]; if(!file) return;
+    readFile(file).then(function(text){ input.value = ""; handler(text, file.name); })
+      .catch(function(err){ input.value = ""; console.error(err); alert("Couldn't read " + file.name + ": " + err.message); });
+  });
+}
+onFile("leadsInput", function(text, name){ try{ openMap("leads", toTable(text), name); }catch(err){ alert("Couldn't read that CSV: " + err.message); } });
+onFile("msgsInput", function(text, name){ try{ openMap("msgs", toTable(text), name); }catch(err){ alert("Couldn't read that CSV: " + err.message); } });
+onFile("restoreInput", function(text){ try{ restoreBackup(text); }catch(err){ alert("Couldn't restore: " + err.message); } });
+
+/* =========================================================================
+   Init (+ one-time migration from the v6 page)
+   ========================================================================= */
+function migrateV6(){
+  try{
+    var d = JSON.parse(localStorage.getItem("devOutreach_v6") || "null");
+    if(!d || !Array.isArray(d.leads) || !d.leads.length) return false;
+    var headers = [];
+    d.leads.forEach(function(l){ (l.raw || []).forEach(function(p){ if(p[0] && headers.indexOf(p[0]) === -1) headers.push(p[0]); }); });
+    if(!headers.length) return false;
+    var rows = d.leads.map(function(l){ var m = {}; (l.raw || []).forEach(function(p){ m[p[0]] = p[1]; }); return headers.map(function(h){ return m[h] || ""; }); });
+    var t = {headers:headers, rows:rows};
+    importLeads(t, detectRoles(t), "fresh", "Previous version (v6)");
+    S.leads.forEach(function(l, i){
+      var o = d.leads[i]; if(!o) return;
+      if(o.done && l.status === "new"){ l.status = "contacted"; l.step = 1; l.nextAt = Date.now() + cfg().cadence[0] * DAY; }
+      if(o.dm) ["instagram","imessage","sms","email"].forEach(function(k){ if(o.dm[k]){ l.dm[k + ":0"] = o.dm[k]; l.dmSrc[k + ":0"] = "Earlier cold DM file"; } });
+    });
+    save(); saveNow();
+    toast("Brought over " + S.leads.length + " leads from the previous version");
+    return true;
+  }catch(e){ console.error(e); return false; }
+}
+if(!load()) migrateV6();
+$("#compact").checked = S.compact;
+refresh();
+setInterval(function(){ if(!F && !document.hidden) refresh(); }, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
